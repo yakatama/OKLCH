@@ -1,0 +1,68 @@
+<script>
+/* ---------- Azioni del plugin: scrittura diretta nelle variabili del file aperto ---------- */
+(function () {
+  if (!window.__DCOLOR_PLUGIN) return;
+  const $ = id => document.getElementById(id);
+  const lang = () => (window.uiLang ? window.uiLang() : 'it');
+  const post = msg => parent.postMessage({ pluginMessage: msg }, '*');
+  const rgb = c => ({ r: c.r, g: c.g, b: c.b });
+
+  // impostazioni del pannello Figma (collezione e gruppo), salvate come il resto della pagina
+  const KEY = 'dcolor-figma';
+  let st = { collection: 'dColor', group: '' };
+  try { Object.assign(st, JSON.parse(dStore.getItem(KEY) || '{}')); } catch (e) {}
+  const col = $('fgCol'), grp = $('fgGroup');
+  col.value = st.collection; grp.value = st.group;
+  const save = () => { st.collection = col.value.trim() || 'dColor'; st.group = grp.value.trim().replace(/^\/+|\/+$/g, ''); dStore.setItem(KEY, JSON.stringify(st)); };
+  col.addEventListener('change', save); grp.addEventListener('change', save);
+
+  // scala/e → collezione con modi Light e Dark (stessi nomi dell'export .tokens.json)
+  window.registerExporter('figmaVars', {
+    label: 'Scrivi scala nelle variabili',
+    run(scale, cx) {
+      save();
+      const item = (x, isDark) => ({ name: x.name, rgb: rgb(x.rgb), hex: x.hex.toUpperCase(),
+        desc: (window.tr || (s => s))(`oklch(${(x.l * 100).toFixed(2)}% ${x.c.toFixed(4)} ${x.h.toFixed(2)})` +
+          (isDark && x.from !== undefined ? ` · dark = step ${x.from} chiaro` : '') +
+          (x.isKey ? ' · colore di riferimento' : '') + (x.clamped ? ' · croma ridotta al gamut sRGB' : '')) });
+      post({ type: 'write-scale', lang: lang(), collection: st.collection, group: st.group,
+        light: cx.colors.flatMap(c => c.light.map(x => item(x, false))),
+        dark: cx.darkOn ? cx.colors.flatMap(c => c.dark.map(x => item(x, true))) : null });
+      $('fgInfo').textContent = lang() === 'en' ? 'Writing…' : 'Scrittura in corso…';
+      return false;
+    }
+  });
+  const btn = document.querySelector('[data-export="figmaVars"]');
+  btn.classList.add('primary'); btn.type = 'button';
+  $('fgInfo').before(btn);
+
+  // palette dBlank → collezione "Scheme", modi Palette-1 … Palette-4
+  $('dbDl').classList.remove('primary');
+  $('dbFigma').addEventListener('click', () => {
+    const P = window.dBlankPalettes;
+    if (!P || !P.length) return;
+    const VARS = ['scheme-text', 'scheme-background', 'scheme-dark-grey', 'scheme-grey', 'scheme-light-grey', 'scheme-accent', 'scheme-element'];
+    post({ type: 'write-dblank', lang: lang(),
+      palettes: P.map(p => ({ name: p.name, vars: Object.fromEntries(VARS.map(v => [v, rgb(p[v].rgb)])) })) });
+  });
+
+  // risposte di code.js
+  window.addEventListener('message', e => {
+    const m = e.data && e.data.pluginMessage; if (!m) return;
+    if (m.type === 'result') {
+      window.showToast(m.text);
+      if (m.target === 'scale') $('fgInfo').textContent = m.text;
+    }
+  });
+
+  // maniglia per ridimensionare la finestra del plugin
+  const h = document.createElement('div'); h.className = 'fg-resize'; h.title = lang() === 'en' ? 'Resize' : 'Ridimensiona';
+  document.body.appendChild(h);
+  h.addEventListener('pointerdown', e => {
+    h.setPointerCapture(e.pointerId);
+    const move = ev => post({ type: 'resize', w: Math.max(420, Math.round(ev.clientX + 8)), h: Math.max(320, Math.round(ev.clientY + 8)) });
+    const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); post({ type: 'resize-end' }); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up);
+  });
+})();
+</script>

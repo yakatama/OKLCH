@@ -1,0 +1,2506 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dColor</title>
+<meta name="theme-color" content="#18181b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="dColor">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='4' fill='%23eef2ff'/%3E%3Crect y='4' width='20' height='4' fill='%23a5b4fc'/%3E%3Crect y='8' width='20' height='4' fill='%236366f1'/%3E%3Crect y='12' width='20' height='4' fill='%233730a3'/%3E%3Crect y='16' width='20' height='4' fill='%231e1b4b'/%3E%3C/svg%3E">
+<script>
+  // Tema dell'interfaccia (auto / chiaro / scuro), applicato subito per evitare il lampeggio
+  try { const t = localStorage.getItem('oklch-ui-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #f6f6f7; --panel: #ffffff; --text: #18181b; --muted: #6b6b76; --line: #e3e3e8;
+    --accent: #18181b; --accent-text: #ffffff; --focus: #2563eb;
+  }
+  :root { color-scheme: light; --ctl: 34px; --ctl-s: 30px; --r: 8px; --r-lg: 12px; --gap: 16px; --sec: 24px; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111113; --panel: #1b1b1f; --text: #f1f1f3; --muted: #9a9aa5; --line: #2c2c33;
+      --accent: #f1f1f3; --accent-text: #111113; --focus: #60a5fa; }
+  }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #111113; --panel: #1b1b1f; --text: #f1f1f3; --muted: #9a9aa5; --line: #2c2c33;
+    --accent: #f1f1f3; --accent-text: #111113; --focus: #60a5fa; }
+  /* Header */
+  .appbar { position: sticky; top: 0; z-index: 15; background: var(--bg); background: color-mix(in srgb, var(--bg) 96%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .appbar-in { max-width: 1320px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brandmark { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .brandmark .logo { width: 20px; height: 20px; border-radius: 6px; background: conic-gradient(from 200deg, #f43f5e, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e); }
+  .appbar .seg button { height: 30px; font-size: 13px; }
+  .anchors { max-width: 1320px; margin: 0 auto; padding: 0 16px 8px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .anchors::-webkit-scrollbar { display: none; }
+  .anchors a { flex: none; font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .anchors a:hover { color: var(--text); background: var(--panel); }
+  .anchors a.on { color: var(--text); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  [id] { scroll-margin-top: 100px; }
+  .wrap > .sub { margin-top: 4px; }
+  .topctl { display: flex; align-items: center; gap: 14px; }
+  .langsw { display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--muted); }
+  .langsw button { height: 26px; padding: 0 4px; border: 0; background: none; color: var(--muted); }
+  .langsw button[aria-pressed=true] { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  html[lang=en] .key .name::after { content: "reference"; }
+  html[lang=en] .vt th button:hover::before { content: "use this ▸ "; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 16px 16px 64px; }
+  h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 15px; margin: 0 0 12px; font-weight: 650; letter-spacing: -0.005em; }
+  .sub { color: var(--muted); margin: 4px 0 20px; font-size: 15px; max-width: 80ch; }
+  section.panel { margin-top: var(--sec); }
+  section.panel > h2 + .hint { margin: -4px 0 14px; }
+  .grouphead { display: flex; align-items: center; gap: 12px; margin: 40px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .grouphead::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .grouphead + section.panel { margin-top: 12px; }
+  .setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: var(--gap); margin-bottom: var(--gap); align-items: start; }
+  .setup > .col { display: grid; gap: var(--gap); }
+  @media (max-width: 1087px) { .setup > .col { display: contents; } .setup > .col:first-child > .panel:last-child { order: 3; } .setup > .col:last-child > .panel:first-child { order: 2; } .setup > .col:last-child > .panel:last-child { order: 4; } }
+  .tablebar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; margin-bottom: 10px; }
+  .tablebar .tabs { flex: 1 1 auto; margin: 0; }
+  .prevsw { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .prevsw .seg button { height: var(--ctl-s); font-size: 13px; }
+  .actions .glabel { font-size: 12px; color: var(--muted); margin-right: -2px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; }
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 16px; margin-bottom: 16px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px 16px; align-items: end; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=number], textarea { width: 100%; height: var(--ctl); padding: 0 10px; border-radius: var(--r);
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; }
+  textarea { height: 60px; padding: 8px 10px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  input:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  input[type=color] { width: 40px; height: var(--ctl); padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; flex: none; }
+  .hexin { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; }
+  .invalid { border-color: #dc2626 !important; }
+  .custom { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin-top: 12px; }
+  .customfield { flex: 1 1 320px; }
+  #steps { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .controls input:disabled { opacity: .45; }
+  .info { color: var(--muted); font-size: 13px; margin: -6px 0 12px; }
+  .info code { color: var(--text); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin: 0; cursor: pointer; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 8px 0 0; max-width: 90ch; }
+
+  /* Lista colori */
+  .colors { display: grid; gap: 8px; }
+  .crow { display: grid; grid-template-columns: 22px minmax(90px, 1fr) 40px 104px 84px 84px 34px; gap: 8px; align-items: center; }
+  .crow.head { font-size: 11.5px; color: var(--muted); }
+  .crow.off > :not(:first-child) { opacity: .45; }
+  .crow input[type=number] { padding: 0 6px; }
+  .crow .del { padding: 0; width: 34px; }
+
+  /* Cursori curva */
+  .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 20px; }
+  .slider label { display: flex; justify-content: space-between; }
+  .slider label output { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; align-items: center; }
+  .actions .sep { flex: 1; }
+  button { height: var(--ctl); padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; height: calc(var(--ctl) - 2px); }
+  .seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-text); }
+  [hidden] { display: none !important; }
+
+  /* Panoramica */
+  .overview { display: grid; grid-template-columns: 90px 1fr; gap: 6px 12px; align-items: center; margin-bottom: 16px; }
+  .overview .lbl { font-size: 12.5px; font-weight: 600; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .overview .lbl.grey { color: var(--muted); font-weight: 500; }
+  .strip { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+  .strip div { flex: 1; position: relative; }
+  .strip .k::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+  .strip.labels { height: auto; border: 0; font-size: 10.5px; color: var(--muted); }
+  .strip.labels div { text-align: center; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .tabs button { height: var(--ctl-s); display: inline-flex; align-items: center; gap: 6px; }
+  .tabs button .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+  .tabs button[aria-pressed=true] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+  .tabs .sep { flex: 1; }
+  .tabs label { margin: 0; }
+  .tabs select { height: var(--ctl-s); border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; padding: 0 6px; }
+
+  /* Tabella */
+  .scale { display: grid; grid-template-columns: 1fr; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+  .row { display: grid; grid-template-columns: 64px 64px minmax(110px,1fr) 74px 226px 62px 128px 128px 200px; align-items: center; gap: 10px;
+    padding: 0 12px 0 0; border-top: 1px solid var(--line); min-height: 44px; }
+  .row:first-child { border-top: 0; }
+  .chip { height: 100%; min-height: 44px; display: flex; align-items: center; padding: 0 10px; font-weight: 600; font-size: 12.5px; cursor: pointer; border: 0; border-radius: 0; text-align: left; }
+  .gchip { font-weight: 500; font-size: 11px; }
+  .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .key .name::after { content: "riferimento"; margin-left: 8px; font-size: 11px; font-weight: 500; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; }
+  .mono { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .copy { background: none; border: 0; padding: 4px 6px; height: auto; border-radius: 6px; text-align: left; cursor: pointer; }
+  .copy:hover { background: var(--bg); }
+  .dl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-align: right; }
+  .head .dl { font-family: inherit; }
+  .dl.warn { color: #d97706; }
+  .wcag { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 12px; }
+  .wcag .aa { width: 28px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex: none; }
+  .wcag .ratio { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; width: 30px; text-align: right; }
+  .pairs { font-size: 11.5px; line-height: 1.35; }
+  .pairs b { font-weight: 600; display: inline-block; min-width: 32px; }
+  .pairs .none { color: var(--muted); }
+  .badge { font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 99px; }
+  .b-aaa { background: #dcfce7; color: #166534; }
+  .b-aa  { background: #e0f2fe; color: #075985; }
+  .b-lg  { background: #fef3c7; color: #92400e; }
+  .b-no  { background: #fee2e2; color: #991b1b; }
+  .head { min-height: 32px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .head > div:first-child { padding-left: 10px; }
+  .clamped { color: #d97706; }
+
+  /* Matrice */
+  .matrix-wrap { overflow: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); max-height: 80vh; }
+  table.matrix { border-collapse: collapse; font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .matrix th { position: sticky; background: var(--panel); color: var(--muted); font-weight: 500; padding: 4px 6px; white-space: nowrap; }
+  .matrix thead th { top: 0; z-index: 1; }
+  .matrix tbody th { left: 0; text-align: right; }
+  .matrix td { width: 44px; min-width: 44px; height: 28px; text-align: center; padding: 0; }
+  .matrix td.f { color: transparent !important; }
+  .matrix td.aa { font-weight: 700; }
+  .matrix td.aaa { font-weight: 700; text-decoration: underline; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: var(--accent); color: var(--accent-text); padding: 8px 14px; border-radius: 8px; transition: .18s; pointer-events: none; font-size: 13px; z-index: 9; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  details { margin-top: 12px; color: var(--muted); font-size: 13px; }
+  details summary { cursor: pointer; }
+  details.block { margin: 16px 0 0; }
+  details.block > summary { color: var(--text); font-weight: 600; font-size: 14px; }
+  details.block { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 16px; }
+  details.block[open] { padding-bottom: 16px; }
+  section.panel + details.block { margin-top: var(--sec); }
+  details.block > summary + * { margin-top: 10px; }
+
+  /* Generatore di tinte */
+  .harm { display: grid; gap: 14px; margin-top: 16px; }
+  .hgroup h3 { font-size: 12.5px; font-weight: 600; margin: 0 0 6px; }
+  .hgroup h3 span { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .hrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .sw { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .sw .col { flex: 1; height: 64px; border: 0; border-radius: 0; padding: 8px 10px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left; font-size: 12px; }
+  .sw .col b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; font-size: 12.5px; }
+  .sw .col small { opacity: .9; font-size: 10.5px; }
+  .sw .add { width: 34px; height: auto; border: 0; border-left: 1px solid var(--line); border-radius: 0; font-size: 16px; padding: 0; }
+  .sw.base .col { box-shadow: inset 0 0 0 2px rgba(127,127,127,.5); }
+
+  /* Contrast checker */
+  .cc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .cc-inputs { display: grid; gap: 6px; }
+  .ccfield { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .ccfield .top2 { display: flex; align-items: center; gap: 8px; }
+  .ccfield .top2 label { margin: 0 auto 0 0; font-weight: 600; color: var(--text); font-size: 12.5px; }
+  .ccfield input[type=text] { width: 100px; }
+  .ccfield input[type=color] { width: 40px; }
+  .ccfield .fix { height: 28px; padding: 0 8px; font-size: 12px; }
+  .ccfield .slider { margin-top: 8px; }
+  .ccfield .lrange { height: 10px; border-radius: 99px; margin-top: 4px; }
+  .ccswap { justify-self: center; height: 28px; width: 40px; padding: 0; }
+  .cc-result { display: flex; flex-direction: column; gap: 12px; }
+  .ccratio { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+  .ccratio span { font-size: 22px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+  .ccgrid { display: grid; grid-template-columns: auto auto auto; gap: 6px 10px; align-items: center; font-size: 13px; justify-content: start; }
+  .ccgrid .h { color: var(--muted); font-size: 11.5px; }
+  .ccprev { margin-top: 4px; border-radius: 10px; padding: 16px 18px; border: 1px solid var(--line); }
+  .ccprev p { margin: 0 0 8px; }
+  .ccprev .n { font-size: 15px; }
+  .ccprev .l { font-size: 24px; }
+  .ccprev .lb { font-size: 19px; font-weight: 700; }
+  .ccprev .ui { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ccprev .ccbtn { border: 2px solid currentColor; border-radius: 8px; padding: 6px 14px; font-weight: 600; }
+  .ccprev .ccinput { border: 1px solid currentColor; border-radius: 6px; padding: 6px 10px; min-width: 160px; }
+  .ccprev svg { width: 28px; height: 28px; }
+  @media (max-width: 760px) { .cc { grid-template-columns: 1fr; } }
+
+  /* Estrai da immagine */
+  .imgx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .drop { display: flex; align-items: center; justify-content: center; min-height: 220px; border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; color: var(--muted); font-size: 13px; text-align: center; padding: 12px; margin: 0; overflow: hidden; }
+  .drop.over { border-color: var(--focus); color: var(--text); }
+  .drop canvas { max-width: 100%; max-height: 360px; border-radius: 6px; cursor: crosshair; }
+  .btnlike { display: inline-flex; align-items: center; height: var(--ctl); padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 14px; cursor: pointer; margin: 0; }
+  .btnlike:hover { border-color: var(--muted); }
+
+  /* Conversioni e token semantici */
+  table.conv { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .conv th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11.5px; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .conv td { padding: 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .conv tr:last-child td { border-bottom: 0; }
+  .conv .sw1 { width: 40px; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+  .conv .copy { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .sem td.tok { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; }
+  .sem .pair { display: inline-flex; align-items: center; gap: 8px; }
+  .sem .pair span.c { width: 22px; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); flex: none; }
+  .sem .pair small { color: var(--muted); }
+
+  /* Mockup */
+  .mock { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+  .mk-app { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); font-size: 14px; }
+  .mk-nav { display: flex; align-items: center; gap: 18px; padding: 12px 18px; font-weight: 600; }
+  .mk-nav span:not(:first-child) { font-weight: 400; opacity: .8; font-size: 13px; }
+  .mk-hero { padding: 28px 18px; }
+  .mk-hero h3 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .mk-hero p { margin: 0 0 16px; opacity: .9; max-width: 46ch; }
+  .mk-btn { display: inline-block; padding: 9px 16px; border-radius: 8px; font-weight: 600; margin-right: 8px; border: 2px solid transparent; }
+  .mk-body { padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mk-card { border-radius: 10px; padding: 14px; border: 1px solid; }
+  .mk-card h4 { margin: 0 0 4px; font-size: 15px; }
+  .mk-card p { margin: 0 0 10px; font-size: 13px; }
+  .mk-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .mk-alert { grid-column: 1 / -1; border-radius: 8px; padding: 10px 12px; font-size: 13px; border-left: 4px solid; }
+  .mk-poster { border-radius: 12px; overflow: hidden; position: relative; min-height: 380px; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; border: 1px solid var(--line); }
+  .mk-poster .shape { position: absolute; border-radius: 50%; }
+  .mk-poster h3 { position: relative; font-size: 40px; line-height: .95; margin: 0 0 10px; letter-spacing: -0.03em; font-weight: 800; }
+  .mk-poster p { position: relative; margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+
+  /* Gradienti */
+  .grstops { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .grstops label { display: inline-flex; align-items: center; gap: 6px; margin: 0; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px 3px 4px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); cursor: pointer; }
+  .grstops label span { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .grstops input { accent-color: var(--accent); margin: 0; }
+  .grprev { height: 220px; border-radius: 12px; border: 1px solid var(--line); }
+  .grcode { flex: 1 1 300px; font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); overflow-wrap: anywhere; }
+
+  /* Libreria */
+  .libgroup { margin-bottom: 14px; }
+  .libgroup h3 { font-size: 12.5px; margin: 0 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .librow { display: grid; grid-template-columns: minmax(120px, 260px) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  .librow .strip { height: 30px; margin: 0; }
+  .librow .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .librow .nm small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .librow .acts { display: flex; gap: 4px; flex-wrap: wrap; }
+  .librow .acts button { height: 28px; padding: 0 8px; font-size: 12px; }
+  .librow .acts button.danger { color: #dc2626; }
+  .libempty { color: var(--muted); font-size: 13px; }
+  @media (max-width: 760px) {
+    .imgx, .mock { grid-template-columns: 1fr; }
+    .librow { grid-template-columns: 1fr; }
+    .mk-body { grid-template-columns: 1fr; }
+  }
+
+  /* Selettore colore personalizzato */
+  .cpop { position: fixed; z-index: 20; width: 264px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.08); padding: 12px; user-select: none; -webkit-user-select: none; }
+  .cpop .sv { position: relative; height: 150px; border-radius: 8px; cursor: crosshair; touch-action: none;
+    background-image: linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, rgba(255,255,255,0)); }
+  .cpop .hue { position: relative; height: 12px; border-radius: 99px; margin: 14px 2px 12px; cursor: pointer; touch-action: none;
+    background: linear-gradient(to right, #f00 0%, #ff0 16.66%, #0f0 33.33%, #0ff 50%, #00f 66.66%, #f0f 83.33%, #f00 100%); }
+  .cpop .thumb { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 3px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 1px 4px rgba(0,0,0,.35); pointer-events: none; }
+  .cpop .hue .thumb { top: 50%; }
+  .cpop .hexrow { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 0 4px 0 10px; height: 36px; }
+  .cpop .hexrow:focus-within { border-color: var(--focus); }
+  .cpop .hexrow input { border: 0; background: none; height: 32px; padding: 0; flex: 1; min-width: 0; font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; outline: none; }
+  .cpop .hexrow .prev { width: 26px; height: 26px; border-radius: 6px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .cpop .foot { display: flex; align-items: center; gap: 4px; margin: 12px -12px -12px; padding: 6px 8px 6px 12px; border-top: 1px solid var(--line); }
+  .cpop .foot select { border: 0; background: none; color: var(--text); font: inherit; height: 32px; padding: 0 4px; cursor: pointer; }
+  .cpop .foot .sp { flex: 1; }
+  .cpop .foot button { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--text); display: inline-flex; align-items: center; justify-content: center; }
+  .cpop .foot button:hover { background: var(--bg); }
+  .cpop .foot svg { width: 17px; height: 17px; }
+  .cpop .chans { display: grid; gap: 10px; margin-bottom: 12px; }
+  .cpop .chan label { display: flex; justify-content: space-between; margin-bottom: 2px; }
+  .cpop .chan output { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
+  .cpop .chan input[type=range] { margin: 0; }
+  .cpop .chan .track { height: 8px; border-radius: 99px; margin-top: 2px; }
+
+  /* Variazioni palette */
+  .vtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+  .vtabs button { height: 30px; border-color: transparent; background: none; }
+  .vtabs button[aria-selected=true] { background: var(--bg); border-color: var(--line); font-weight: 600; }
+  .vwrap { border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
+  table.vt { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .vt th { width: 150px; font-size: 12px; font-weight: 500; color: var(--muted); text-align: right; padding: 0; background: var(--panel); white-space: nowrap; }
+  .vt th button { width: 100%; height: 28px; white-space: nowrap; overflow: hidden; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: right; padding: 0 12px; }
+  .vt th button:hover { color: var(--text); background: var(--bg); }
+  .vt th button:hover::before { content: "usa questa ▸ "; font-size: 10.5px; color: var(--muted); }
+  .vt tr.orig th { color: var(--text); font-weight: 600; }
+  .vt td { padding: 0; }
+  .vt td button { width: 100%; height: 28px; border: 0; border-radius: 0; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 4px; }
+  .vt tr:hover td button { font-weight: 700; }   /* solo grassetto: l'altezza della riga non cambia */
+  .vt tr:hover th { background: var(--bg); }
+  .vt.tall td button, .vt.tall th button { height: 72px; }
+  .vgrad { height: 220px; }
+  .vgrad-steps { display: flex; }
+  .vgrad-steps button { flex: 1; min-width: 0; height: 56px; border: 0; border-radius: 0; font: 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0; writing-mode: vertical-rl; transform: rotate(180deg); }
+  @media (max-width: 760px) { .vt th { width: 92px; } .vt td button { font-size: 0; } }
+
+  /* Palette generator */
+  .pgsel { height: var(--ctl); border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; padding: 0 6px; }
+  kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 4px; opacity: .7; }
+  .pal { display: flex; height: 240px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); }
+  .pcol { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; padding: 14px 6px; position: relative; transition: background .25s; }
+  .pcol .phex { font: 600 16px ui-monospace, SFMono-Regular, Menlo, monospace; background: none; border: 0; color: inherit; height: auto; padding: 4px 6px; border-radius: 6px; }
+  .pcol .phex:hover, .pcol .ib:hover { background: rgba(127,127,127,.18); }
+  .pcol .pmeta { font-size: 10.5px; opacity: .85; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+  .pcol .ptools { display: flex; gap: 2px; margin-bottom: 6px; opacity: .55; transition: opacity .15s; }
+  .pcol:hover .ptools, .pcol .ptools:focus-within, .pcol.locked .ptools { opacity: 1; }
+  .pcol .ib { width: 34px; height: 34px; padding: 0; border: 0; background: none; color: inherit; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .pcol .ib svg { width: 18px; height: 18px; }
+  .pcol .ib input[type=color] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+  .pcol.locked .lock { background: rgba(127,127,127,.25); }
+  @media (max-width: 760px) {
+    .pal { flex-direction: column; height: auto; }
+    .pcol { flex-direction: row; justify-content: space-between; padding: 10px 12px; min-height: 64px; }
+    .pcol .ptools { order: 3; margin: 0; opacity: 1; }
+  }
+  @media (max-width: 1180px) {
+    .row { grid-template-columns: 56px 56px minmax(90px,1fr) 74px 54px 120px 120px 180px; }
+    .row .oklch { display: none; }
+  }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 50px 50px minmax(0,1fr) 120px 120px; gap: 8px; }
+    .row .hexcol, .row .dl, .row .pairs { display: none; }
+    .crow { grid-template-columns: 22px minmax(70px,1fr) 40px 92px 34px; }
+    .crow .hue { display: none; }
+    .overview { grid-template-columns: 64px 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brandmark" href="#" data-goto="top" aria-label="dColor"><span class="logo" aria-hidden="true"></span>dColor</a>
+    <div class="topctl">
+    <div class="langsw" id="uiLang" role="group" aria-label="Lingua"><button type="button" data-lang="it" lang="it">It</button><span>/</span><button type="button" data-lang="en" lang="en">En</button></div>
+    <div class="seg" role="group" aria-label="Tema della pagina" id="uiTheme">
+      <button type="button" data-uitheme="auto" title="Segue le impostazioni del sistema">Auto</button>
+      <button type="button" data-uitheme="light">Chiaro</button>
+      <button type="button" data-uitheme="dark">Scuro</button>
+    </div>
+    </div>
+  </div>
+  <nav class="anchors" aria-label="Sezioni">
+    <a href="#" data-goto="secSetup">Impostazioni</a>
+    <a href="#" data-goto="secScale">Scala</a>
+    <a href="#" data-goto="semBox">Token semantici</a>
+    <a href="#" data-goto="tintGen">Tinte</a>
+    <a href="#" data-goto="palGen">Palette</a>
+    <a href="#" data-goto="varGen">Variazioni</a>
+    <a href="#" data-goto="ccGen">Contrasto</a>
+    <a href="#" data-goto="imgGen">Da immagine</a>
+    <a href="#" data-goto="convGen">Conversioni</a>
+    <a href="#" data-goto="mockGen">Mockup</a>
+    <a href="#" data-goto="gradGen">Gradienti</a>
+    <a href="#" data-goto="libGen">Palette salvate</a>
+  </nav>
+</header>
+<div class="wrap">
+  <p class="sub">Inserisci un HEX: diventa lo step di riferimento di una scala OKLCH. Confronta più colori con il grigio, genera la dark mode, verifica i contrasti WCAG ed esporta per Figma. Funziona anche offline.</p>
+
+  <div class="setup" id="secSetup">
+   <div class="col">
+    <div class="panel">
+      <h2>Colori</h2>
+      <div class="colors" id="colors"></div>
+      <div class="custom" style="margin-top:10px">
+        <button type="button" id="addColor">+ Aggiungi colore</button>
+        <button type="button" id="resetColors" title="Ripristina accent, success, warning, error (il primo colore resta)">Colori predefiniti</button>
+        <button type="button" id="brandColors" title="Genera accent, success, warning ed error in armonia con il primo colore (sovrascrive quelli esistenti, gli altri colori restano)">Stati dal brand</button>
+      </div>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="align"> Stessa curva di luminosità del primo colore</label>
+      <p class="hint">Con l'opzione attiva tutti i colori usano la luminosità (L) del primo: le scale pesano uguale, ma lo step di riferimento degli altri non coincide più col loro HEX. "Tinta chiari/scuri" ruota H (in gradi) verso gli step estremi.</p>
+    </div>
+
+
+    <div class="panel">
+      <h2>Curva</h2>
+      <div class="sliders" id="sliders"></div>
+      <div class="custom"><button type="button" id="resetCurve">Ripristina curva</button></div>
+    </div>
+   </div>
+   <div class="col">
+    <div class="panel">
+      <h2>Step</h2>
+      <div class="controls">
+        <div><label for="count">Numero di step</label><input type="number" id="count" min="2" max="40"></div>
+        <div><label for="start">Primo step</label><input type="number" id="start"></div>
+        <div><label for="inc">Incremento</label><input type="number" id="inc" min="1"></div>
+        <div><label for="key">Step di riferimento</label><input type="number" id="key"></div>
+      </div>
+      <div class="custom">
+        <div class="customfield"><label for="steps">Step personalizzati (separati da virgola, sostituiscono i campi sopra)</label>
+          <input type="text" id="steps" spellcheck="false" autocomplete="off" placeholder="es. 00, 02, 03, 05, 07, 10, 20 …"></div>
+        <button id="presetRef" type="button">Scala di riferimento (00 … 100)</button>
+        <button id="presetReg" type="button">Scala regolare (5 … 100)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Grigio e dark mode</h2>
+      <div class="controls" style="grid-template-columns: 1fr 1fr">
+        <label class="check"><input type="checkbox" id="greyExport"> Includi grey negli export</label>
+        <label class="check"><input type="checkbox" id="darkOn"> Genera anche la dark mode</label>
+      </div>
+      <div class="customfield" style="margin-top:12px">
+        <label for="greyCustom">Grigi personalizzati (HEX in ordine di step; se vuoto usa il grigio di riferimento, da FFFFFF a 000000)</label>
+        <textarea id="greyCustom" spellcheck="false" placeholder="FFFFFF, FAFAFA, F7F7F7 …"></textarea>
+      </div>
+      <div class="sliders" style="margin-top:10px" id="darkSliders"></div>
+      <p class="hint">In dark mode ogni step prende il colore dello step speculare (il più chiaro diventa il più scuro), con croma regolabile. I nomi restano uguali, così in Figma diventano il modo "Dark" delle stesse variabili.</p>
+    </div>
+   </div>
+  </div>
+
+  <div class="actions" id="secScale">
+    <span class="glabel">Esporta</span>
+    <button class="primary" data-export="hexlist">Copia HEX</button>
+    <button data-export="css">Copia variabili CSS</button>
+    <button data-export="json">Copia JSON</button>
+    <button data-export="svg">Copia SVG per Figma</button>
+    <button data-export="svgfile">Scarica SVG</button>
+    <span id="extraActions"></span>
+    <span class="sep"></span>
+    <button type="button" id="shareBtn" title="Copia un link che riapre la pagina con questi colori e impostazioni (anche da mettere nei preferiti)">Copia link</button>
+    <button type="button" id="installBtn" hidden>Installa come app</button>
+  </div>
+
+  <div class="info" id="info"></div>
+  <div class="overview" id="overview" aria-hidden="true"></div>
+
+  <div class="tablebar">
+    <div class="tabs" id="tabs"></div>
+    <div class="prevsw"><span>Anteprima scala</span>
+      <div class="seg" role="group" aria-label="Anteprima scala">
+        <button type="button" data-mode="light" aria-pressed="true">Chiaro</button>
+        <button type="button" data-mode="dark" aria-pressed="false">Scuro</button>
+      </div>
+    </div>
+  </div>
+  <div class="scale" id="scale"></div>
+
+  <details class="block" id="matrixBox">
+    <summary>Matrice contrasti testo / sfondo</summary>
+    <p class="hint">Righe = sfondo, colonne = testo (stesso colore o grey, come scelto sopra la tabella). Valori: rapporto di contrasto WCAG. <b>Grassetto</b> ≥ 4,5 (AA), <u><b>sottolineato</b></u> ≥ 7 (AAA), normale ≥ 3 (solo testo grande), vuoto = non passa.</p>
+    <div class="matrix-wrap" id="matrix"></div>
+  </details>
+
+  <details class="block" id="semBox">
+    <summary>Token semantici</summary>
+    <p class="hint">Ruoli d'uso (sfondo, testo, bordo…) mappati sugli step della scala, in chiaro e in scuro. Il testo è sempre lo step più vicino al riferimento che passa AA sulla superficie. Esportati per Figma come file separati (Semantic.Light / Semantic.Dark), con nella descrizione lo step di origine.</p>
+    <div class="actions" style="margin:10px 0">
+      <button type="button" class="primary" id="semDl">Scarica token semantici Figma (.json)</button>
+      <button type="button" id="semCss">Copia CSS</button>
+    </div>
+    <div class="vwrap"><table class="conv sem" id="semTable"></table></div>
+  </details>
+
+  <details>
+    <summary>Come viene calcolata</summary>
+    <p>sRGB → RGB lineare → OKLab → OKLCH. Verso il chiaro la luminosità sale a passi uguali fino a "L dello step più chiaro"; verso lo scuro scende verso 0,15 per la percentuale "Profondità degli scuri". La croma è massima sullo step di riferimento e cala con una curva morbida fino alle percentuali indicate agli estremi. La rotazione tinta sposta H in modo graduale (0 sul riferimento, tutto il valore sullo step estremo). Se un colore esce dal gamut sRGB la croma viene ridotta (ricerca binaria, 24 iterazioni) senza toccare L e H: questi step sono segnati in arancione.</p>
+    <p>ΔL grey: differenza di luminosità OKLCH (in punti %) tra lo step del colore e lo stesso step del grigio. Vicino a 0 = stesso peso visivo; in arancione oltre ±5.</p>
+    <p>Testo leggibile: per ogni step indica quali step (dello stesso colore o del grigio) si possono usare come testo sopra quello sfondo con contrasto AA (≥ 4,5) o AAA (≥ 7).</p>
+  </details>
+  <details>
+    <summary>Installarla come app</summary>
+    <p>Aperta da file (doppio clic sul .html) la pagina funziona già offline e si può salvare nei preferiti. Per installarla come app (Dock, schermata Home del telefono) il browser richiede che sia servita da un indirizzo web: carica la cartella <code>app</code> (index.html, manifest, service worker, icone) su un hosting statico qualsiasi, ad esempio Netlify Drop o GitHub Pages, aprila con Chrome o Edge e premi "Installa come app" (su iPhone: Condividi → Aggiungi alla schermata Home; su Safari per Mac: File → Aggiungi al Dock). Dopo la prima apertura funziona anche senza connessione.</p>
+  </details>
+
+  <h2 class="grouphead">Strumenti colore</h2>
+  <section class="panel" id="tintGen">
+    <h2>Generatore di tinte</h2>
+    <p class="hint">Complementare, analoghi e triade ottenuti ruotando la tinta (H) a parità di luminosità e croma, così i colori pesano uguale. Clic su un colore per copiarne l'HEX, "+" per aggiungerlo alla scala.</p>
+    <div class="custom" style="margin-top:0; align-items:end">
+      <div>
+        <label for="tgHex">Colore di partenza</label>
+        <div style="display:flex; gap:8px">
+          <input type="color" id="tgPicker" aria-label="Selettore colore">
+          <input type="text" id="tgHex" class="hexin" maxlength="7" spellcheck="false" autocomplete="off" style="width:110px">
+        </div>
+      </div>
+      <button type="button" id="tgFromScale">Usa il colore selezionato nella scala</button>
+      <div class="slider" style="flex:0 1 220px">
+        <label for="tgSpread"><span>Ampiezza analoghi</span><output id="tgSpreadOut">30°</output></label>
+        <input type="range" id="tgSpread" min="10" max="60" step="1" value="30">
+      </div>
+    </div>
+    <div class="info" id="tgInfo" style="margin:12px 0 0"></div>
+    <div class="harm" id="tgHarm"></div>
+  </section>
+
+  <section class="panel" id="palGen">
+    <h2>Generatore di palette</h2>
+    <p class="hint">Premi "Genera" o la barra spaziatrice. Il lucchetto blocca i colori da tenere e le palette successive nascono attorno a quelli. Clic sull'HEX per copiarlo, sul cerchio per sceglierlo a mano, "+" per aggiungerlo alla scala.</p>
+    <div class="actions" style="margin-bottom:12px">
+      <button type="button" class="primary" id="pgGen">Genera <kbd>spazio</kbd></button>
+      <button type="button" id="pgUndo" title="Torna alla palette precedente">Annulla</button>
+      <label for="pgCount" style="margin:0 0 0 8px">Colori</label>
+      <input type="number" id="pgCount" min="2" max="10" value="5" style="width:64px">
+      <label for="pgMode" style="margin:0 0 0 8px">Armonia</label>
+      <select id="pgMode" class="pgsel">
+        <option value="auto">Casuale</option>
+        <option value="analog">Analoghi</option>
+        <option value="mono">Monocromatica</option>
+        <option value="comp">Complementare</option>
+        <option value="split">Complementari divisi</option>
+        <option value="triad">Triade</option>
+        <option value="tetrad">Tetrade</option>
+      </select>
+      <span class="sep"></span>
+      <button type="button" id="pgCopy">Copia tutti gli HEX</button>
+      <button type="button" id="pgAddAll">Aggiungi tutti alla scala</button>
+    </div>
+    <div class="pal" id="pgPal"></div>
+    <div class="info" id="pgInfo" style="margin:10px 0 0"></div>
+  </section>
+
+  <section class="panel" id="varGen">
+    <h2>Variazioni della palette</h2>
+    <p class="hint">Varianti della palette qui sopra. Clic su un colore per copiarne l'HEX, clic sull'etichetta di una riga per usarla come palette (con "Annulla" torni indietro).</p>
+    <div class="vtabs" role="tablist" id="varTabs"></div>
+    <div class="vwrap" id="varBody"></div>
+  </section>
+
+  <section class="panel" id="ccGen">
+    <h2>Verifica del contrasto</h2>
+    <p class="hint">Scegli testo e sfondo, poi sposta la luminosità (L OKLCH, tinta e croma restano uguali) finché la combinazione diventa accessibile, oppure usa "AA" / "AAA" per trovare il colore più vicino che passa.</p>
+    <div class="cc">
+      <div class="cc-inputs">
+        <div class="ccfield" data-cc="fg"></div>
+        <button type="button" class="ccswap" id="ccSwap" title="Inverti testo e sfondo">⇅</button>
+        <div class="ccfield" data-cc="bg"></div>
+      </div>
+      <div class="cc-result">
+        <div class="ccratio"><b id="ccRatio">–</b><span>:1</span></div>
+        <div class="ccgrid" id="ccGrid"></div>
+        <div class="ccprev" id="ccPrev">
+          <p class="n">Testo normale: il rapido volo della volpe marrone sopra il cane pigro.</p>
+          <p class="l">Testo grande 24px</p>
+          <p class="lb">Testo grande grassetto 19px</p>
+          <div class="ui"><span class="ccbtn">Pulsante</span><span class="ccinput">Campo di testo</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <details class="block" id="imgGen">
+    <summary>Estrai colori da un'immagine</summary>
+    <p class="hint">Trascina qui un logo o una foto, incollala (⌘V) o sceglila dal computer. L'immagine resta nel browser e non viene caricata da nessuna parte. Clic su un punto dell'immagine per copiarne il colore.</p>
+    <div class="imgx">
+      <label class="drop" id="imgDrop" tabindex="0">
+        <input type="file" id="imgFile" accept="image/*" hidden>
+        <canvas id="imgCanvas" hidden></canvas>
+        <span id="imgHint">Trascina un'immagine o fai clic per sceglierla</span>
+      </label>
+      <div>
+        <div class="actions" style="margin-bottom:10px">
+          <label for="imgCount" style="margin:0">Colori</label>
+          <input type="number" id="imgCount" min="2" max="10" value="5" style="width:64px">
+          <button type="button" class="primary" id="imgUse" disabled>Usa come palette</button>
+        </div>
+        <div class="hrow" id="imgSwatches"></div>
+        <div class="info" id="imgInfo" style="margin:10px 0 0"></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="block" id="convGen">
+    <summary>Conversioni</summary>
+    <p class="hint">I colori della palette in tutti i formati: clic su un valore per copiarlo. Il CMYK è indicativo (senza profilo colore), per la stampa verifica con la tipografia. Pantone non è incluso perché le sue librerie sono proprietarie.</p>
+    <div class="vwrap"><table class="conv" id="convTable"></table></div>
+  </details>
+
+  <details class="block" id="mockGen">
+    <summary>Anteprima su mockup</summary>
+    <p class="hint">La palette applicata a un'interfaccia e a un piccolo poster. I ruoli vengono assegnati in automatico (sfondo il più chiaro, testo il più scuro, primario e accento i più saturi): "Cambia ruoli" li ruota.</p>
+    <div class="actions" style="margin-bottom:12px"><button type="button" id="mockShuffle">Cambia ruoli</button><span class="info" id="mockRoles" style="margin:0"></span></div>
+    <div class="mock" id="mock"></div>
+  </details>
+
+  <section class="panel" id="gradGen">
+    <h2>Gradienti</h2>
+    <p class="hint">Sfumatura tra i colori della palette. L'interpolazione in OKLab o OKLCH evita i passaggi grigi e spenti a metà strada.</p>
+    <div class="actions" style="margin-bottom:12px">
+      <label for="grType" style="margin:0">Tipo</label>
+      <select id="grType" class="pgsel"><option value="linear">Lineare</option><option value="radial">Radiale</option><option value="conic">Conico</option></select>
+      <label for="grSpace" style="margin:0 0 0 8px">Interpolazione</label>
+      <select id="grSpace" class="pgsel"><option value="oklab">OKLab</option><option value="oklch">OKLCH</option><option value="srgb">sRGB</option></select>
+      <div class="slider" style="flex:0 1 200px; margin-left:8px">
+        <label for="grAngle"><span>Angolo</span><output id="grAngleOut"></output></label>
+        <input type="range" id="grAngle" min="0" max="360" step="1">
+      </div>
+      <button type="button" id="grReverse">Inverti</button>
+    </div>
+    <div class="grstops" id="grStops"></div>
+    <div class="grprev" id="grPrev"></div>
+    <div class="actions" style="margin:12px 0 0">
+      <button type="button" class="primary" id="grCopy">Copia CSS</button>
+      <button type="button" id="grSvg">Scarica SVG</button>
+      <code class="grcode" id="grCode"></code>
+    </div>
+  </section>
+
+  <section class="panel" id="libGen">
+    <h2>Palette salvate</h2>
+    <p class="hint">Una libreria nel browser per cliente o progetto. Esporta in .ase per Illustrator, Photoshop e InDesign, o in PNG da condividere. Fai ogni tanto un backup JSON: i dati restano solo in questo browser.</p>
+    <div class="actions" style="margin-bottom:12px">
+      <input type="text" id="libName" placeholder="Nome palette" style="width:180px">
+      <input type="text" id="libProject" placeholder="Cliente o progetto" list="libProjects" style="width:180px">
+      <datalist id="libProjects"></datalist>
+      <button type="button" class="primary" id="libSave">Salva palette corrente</button>
+      <span class="sep"></span>
+      <button type="button" id="libAse">Esporta tutte (.ase)</button>
+      <button type="button" id="libBackup">Backup JSON</button>
+      <label class="btnlike" for="libImport">Importa JSON</label><input type="file" id="libImport" accept="application/json,.json" hidden>
+    </div>
+    <div id="libList"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   Motore colore OKLCH (metodo da oklch.rtf)
+   API pubblica:  window.OKLCH.generateScale(hex, opts) → Array<Step>
+   Step = { name, step, label, hex, l, c, h, isKey, clamped, rgb:{r,g,b} (0..1) }
+   ============================================================ */
+(function () {
+  const L_MIN = 0.15;
+  const CURVE_DEFAULTS = { lMax: 0.985, darkDepth: 0.93, cLight: 0.065, cDark: 0.18, pLight: 2, pDark: 1.6 };
+
+  const toLinear = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  const toSrgb = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+
+  function parseHex(input) {
+    let s = String(input || '').trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(s)) s = s.split('').map(ch => ch + ch).join('');
+    if (!/^[0-9a-f]{6}$/i.test(s)) return null;
+    return { r: parseInt(s.slice(0, 2), 16) / 255, g: parseInt(s.slice(2, 4), 16) / 255, b: parseInt(s.slice(4, 6), 16) / 255 };
+  }
+
+  function rgbToOklch({ r, g, b }) {
+    const lr = toLinear(r), lg = toLinear(g), lb = toLinear(b);
+    const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+    const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+    const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+    const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+    const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+    const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+    const C = Math.sqrt(A * A + B * B);
+    let H = Math.atan2(B, A) * 180 / Math.PI;
+    if (H < 0) H += 360;
+    return { l: L, c: C, h: C < 1e-6 ? 0 : H };
+  }
+
+  function oklchToLinear(L, C, H) {
+    const hr = H * Math.PI / 180, A = C * Math.cos(hr), B = C * Math.sin(hr);
+    const l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+    const m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+    const s = Math.pow(L - 0.0894841775 * A - 1.2914855480 * B, 3);
+    return {
+      r: 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      g: -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      b: -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+    };
+  }
+  const inGamut = ({ r, g, b }, e = 1e-6) => r >= -e && r <= 1 + e && g >= -e && g <= 1 + e && b >= -e && b <= 1 + e;
+
+  // Riduce la croma con ricerca binaria (24 iterazioni) finché il colore è in sRGB
+  function oklchToRgb(L, C, H) {
+    let lin = oklchToLinear(L, C, H), clamped = false, c = C;
+    if (!inGamut(lin)) {
+      clamped = true;
+      let lo = 0, hi = C;
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (inGamut(oklchToLinear(L, mid, H))) lo = mid; else hi = mid;
+      }
+      c = lo; lin = oklchToLinear(L, c, H);
+    }
+    const f = v => Math.min(1, Math.max(0, toSrgb(Math.min(1, Math.max(0, v)))));
+    return { rgb: { r: f(lin.r), g: f(lin.g), b: f(lin.b) }, c, clamped };
+  }
+
+  const hex2 = v => Math.round(v * 255).toString(16).padStart(2, '0');
+  const rgbToHex = ({ r, g, b }) => ('#' + hex2(r) + hex2(g) + hex2(b)).toUpperCase();
+
+  function stepLabels(opts) {
+    let labels;
+    if (Array.isArray(opts.steps) && opts.steps.length) {
+      labels = opts.steps.map(x => String(x).trim()).filter(Boolean);
+    } else {
+      const count = Math.max(2, Math.round(opts.count ?? 20));
+      const start = Number(opts.start ?? 5), inc = Number(opts.increment ?? 5);
+      labels = Array.from({ length: count }, (_, i) => String(+(start + i * inc).toFixed(4)));
+    }
+    const steps = labels.map(Number);
+    if (steps.some(v => !isFinite(v))) throw new Error('Gli step devono essere numeri');
+    if (steps.some((v, i) => i && v <= steps[i - 1])) throw new Error('Gli step devono essere in ordine crescente');
+    const keyIndex = steps.indexOf(Number(opts.key ?? 50));
+    if (keyIndex < 0) throw new Error('Lo step di riferimento non è tra gli step della scala');
+    return { labels, steps, keyIndex };
+  }
+
+  /**
+   * opts: { prefix='brand', count=20, start=5, increment=5, key=50, steps?: ['00','02',...],
+   *         curve?: { lMax, darkDepth, cLight, cDark }, hueLight=0, hueDark=0 (gradi),
+   *         lightness?: Array<number> (L imposta per ogni step, per allineare a un altro colore) }
+   * Lo step più chiaro ha il numero più basso.
+   */
+  function generateScale(hex, opts = {}) {
+    const rgb = parseHex(hex);
+    if (!rgb) throw new Error('HEX non valido: ' + hex);
+    const prefix = opts.prefix ?? 'brand';
+    const cv = { ...CURVE_DEFAULTS, ...(opts.curve || {}) };
+    const hueL = Number(opts.hueLight) || 0, hueD = Number(opts.hueDark) || 0;
+    const { labels, steps, keyIndex } = stepLabels(opts);
+    const forcedL = Array.isArray(opts.lightness) && opts.lightness.length === steps.length ? opts.lightness : null;
+
+    const base = rgbToOklch(rgb);
+    const first = steps[0], last = steps[steps.length - 1], key = steps[keyIndex];
+
+    return steps.map((step, idx) => {
+      let L, cf, H = base.h;
+      if (idx === keyIndex) { L = base.l; cf = 1; }
+      else if (idx < keyIndex) {                       // lato chiaro
+        const t = (key - step) / (key - first);        // 1 = più chiaro
+        L = base.l + (cv.lMax - base.l) * t;
+        cf = 1 - (1 - cv.cLight) * Math.pow(t, cv.pLight);
+        H = base.h + hueL * t;
+      } else {                                         // lato scuro
+        const t = (step - key) / (last - key);         // 1 = più scuro
+        L = base.l + (L_MIN - base.l) * t * cv.darkDepth;
+        cf = 1 - (1 - cv.cDark) * Math.pow(t, cv.pDark);
+        H = base.h + hueD * t;
+      }
+      H = ((H % 360) + 360) % 360;
+      if (forcedL) L = forcedL[idx];
+      const exactKey = idx === keyIndex && (!forcedL || Math.abs(forcedL[idx] - base.l) < 1e-9);
+      const out = exactKey ? { rgb, c: base.c, clamped: false }   // il riferimento resta identico all'HEX
+        : oklchToRgb(L, base.c * cf, H);
+      return {
+        name: prefix ? prefix + '-' + labels[idx] : labels[idx],
+        step, label: labels[idx], hex: rgbToHex(out.rgb), rgb: out.rgb,
+        l: L, c: out.c, h: H, isKey: idx === keyIndex, clamped: out.clamped, keyShifted: idx === keyIndex && !exactKey
+      };
+    });
+  }
+
+  // Dark mode: lo step i prende lo step speculare (n-1-i) della scala chiara, croma × chromaFactor
+  function darkScale(scale, chromaFactor = 1) {
+    const n = scale.length;
+    return scale.map((x, i) => {
+      const src = scale[n - 1 - i];
+      let rgb = src.rgb, c = src.c, clamped = src.clamped;
+      if (Math.abs(chromaFactor - 1) > 1e-9 && src.c > 1e-6) { const o = oklchToRgb(src.l, src.c * chromaFactor, src.h); rgb = o.rgb; c = o.c; clamped = o.clamped; }
+      return { ...x, rgb, hex: rgbToHex(rgb), l: src.l, c, h: src.h, clamped, from: src.label, isKey: false, keyShifted: false };
+    });
+  }
+
+  function luminance({ r, g, b }) {
+    return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  }
+  function contrast(a, b) {
+    const la = luminance(a), lb = luminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  const fmtOklch = s => `oklch(${(s.l * 100).toFixed(2)}% ${s.c.toFixed(4)} ${s.h.toFixed(2)})`;
+
+  // Testo bianco o nero sopra un colore: decide la luminosità percepita (L OKLCH), non il solo rapporto WCAG,
+  // che sui colori saturi di media luminosità (es. #3B82F6) sceglie il nero anche se il bianco si legge meglio.
+  const textOn = rgb => rgbToOklch(rgb).l >= 0.7 ? '#000' : '#fff';
+  window.OKLCH = { generateScale, darkScale, stepLabels, parseHex, rgbToOklch, oklchToRgb, rgbToHex, contrast, fmtOklch, textOn, CURVE_DEFAULTS };
+})();
+
+/* ---------- Link condivisibile ----------
+   Lo stato (colori, impostazioni, palette) vive nell'hash dell'indirizzo: #s=<JSON in base64url>.
+   Funziona anche da file://; aprendo un link il suo stato prevale su quello salvato nel browser. */
+window.ShareState = (function () {
+  const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+  let data = {}, fromLink = false, timer;
+  try { const m = location.hash.match(/^#s=([\w-]+)/); if (m) { data = dec(m[1]) || {}; fromLink = true; } } catch (e) { data = {}; }
+  const url = () => location.href.split('#')[0] + '#s=' + enc(data);
+  function write(part, obj) {
+    data[part] = JSON.parse(JSON.stringify(obj));
+    clearTimeout(timer);
+    timer = setTimeout(() => { try { history.replaceState(null, '', '#s=' + enc(data)); } catch (e) {} }, 250);
+  }
+  // incollando un altro link nella stessa scheda cambia solo l'hash: ricarica per applicarlo
+  window.addEventListener('hashchange', () => { if (/^#s=/.test(location.hash)) location.reload(); });
+  return { get: part => data[part], fromLink: () => fromLink, write, url };
+})();
+
+/* ============================================================
+   Interfaccia
+   ============================================================ */
+(function () {
+  const { generateScale, darkScale, stepLabels, parseHex, rgbToOklch, rgbToHex, contrast, fmtOklch, CURVE_DEFAULTS } = window.OKLCH;
+  const $ = id => document.getElementById(id);
+  const els = { count: $('count'), start: $('start'), inc: $('inc'), key: $('key'), steps: $('steps'),
+    align: $('align'), greyExport: $('greyExport'), darkOn: $('darkOn'), greyCustom: $('greyCustom') };
+  const DEFAULT_COLORS = [
+    { name: 'brand', hex: '#3B82F6', on: true, hueLight: 0, hueDark: 0 },
+    { name: 'accent', hex: '#8B5CF6', on: true, hueLight: 0, hueDark: 0 },
+    { name: 'success', hex: '#16A34A', on: true, hueLight: 0, hueDark: 0 },
+    { name: 'warning', hex: '#F59E0B', on: true, hueLight: 0, hueDark: 0 },
+    { name: 'error', hex: '#DC2626', on: true, hueLight: 0, hueDark: 0 }
+  ];
+  const CURVE = { lMax: CURVE_DEFAULTS.lMax, darkDepth: CURVE_DEFAULTS.darkDepth, cLight: CURVE_DEFAULTS.cLight, cDark: CURVE_DEFAULTS.cDark };
+  const DEFAULTS = { colors: DEFAULT_COLORS, count: 20, start: 5, inc: 5, key: 50, steps: '', curve: CURVE,
+    align: false, greyExport: false, greyCustom: '', darkOn: true, darkChroma: 0.9, mode: 'light', selected: 0, pairSrc: 'self' };
+  const REF_STEPS = '00, 02, 03, 05, 07, 10, 20, 30, 40, 50, 60, 70, 80, 90, 93, 95, 97, 98, 100';
+  const STORE = 'oklch-scale-settings-v2', STORE_V1 = 'oklch-scale-settings-v1';
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  let S = clone(DEFAULTS);
+  try {
+    const v2 = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (v2) Object.assign(S, v2, { curve: { ...CURVE, ...(v2.curve || {}) } });
+    else {                                                     // migra le impostazioni della versione precedente
+      const v1 = JSON.parse(localStorage.getItem(STORE_V1) || 'null');
+      if (v1) {
+        ['count', 'start', 'inc', 'key'].forEach(k => { if (typeof v1[k] === 'number' && isFinite(v1[k])) S[k] = v1[k]; });
+        if (typeof v1.steps === 'string') S.steps = v1.steps;
+        if (v1.hex && parseHex(v1.hex)) S.colors[0].hex = rgbToHex(parseHex(v1.hex));
+        if (v1.prefix) S.colors[0].name = v1.prefix;
+      }
+    }
+  } catch (e) {}
+  const shared = window.ShareState.get('s');               // stato da link condiviso: prevale sul browser
+  if (shared && Array.isArray(shared.colors)) S = Object.assign(clone(DEFAULTS), shared, { curve: { ...CURVE, ...(shared.curve || {}) } });
+  if (!Array.isArray(S.colors) || !S.colors.length) S.colors = clone(DEFAULT_COLORS);
+  const q = new URLSearchParams(location.search);       // ?hex=FF5500&name=brand per segnalibri specifici
+  if (q.get('hex') && parseHex(q.get('hex'))) S.colors[0].hex = rgbToHex(parseHex(q.get('hex')));
+  if (q.get('name')) S.colors[0].name = q.get('name');
+
+  els.count.value = S.count; els.start.value = S.start; els.inc.value = S.inc; els.key.value = S.key; els.steps.value = S.steps || '';
+  els.align.checked = !!S.align; els.greyExport.checked = !!S.greyExport; els.darkOn.checked = S.darkOn !== false; els.greyCustom.value = S.greyCustom || '';
+
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} window.ShareState.write('s', S); };
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const cleanName = s => String(s || '').trim().replace(/\s+/g, '-');
+
+  /* ---------- Lista colori ---------- */
+  function renderColors() {
+    $('colors').innerHTML = `<div class="crow head"><div></div><div>Nome</div><div></div><div>HEX (step rif.)</div><div class="hue" title="Rotazione della tinta verso lo step più chiaro">Tinta chiari °</div><div class="hue" title="Rotazione della tinta verso lo step più scuro">Tinta scuri °</div><div></div></div>` +
+      S.colors.map((c, i) => `<div class="crow${c.on || i === 0 ? '' : ' off'}" data-i="${i}">
+        <input type="checkbox" data-f="on" ${c.on || i === 0 ? 'checked' : ''} aria-label="Attiva ${esc(c.name)}" ${i === 0 ? 'disabled title="Il primo colore è sempre attivo"' : ''}>
+        <input type="text" data-f="name" value="${esc(c.name)}" spellcheck="false" aria-label="Nome">
+        <input type="color" data-f="picker" value="${(parseHex(c.hex) ? rgbToHex(parseHex(c.hex)) : '#000000').toLowerCase()}" aria-label="Selettore colore">
+        <input type="text" class="hexin" data-f="hex" value="${esc(c.hex)}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX">
+        <input type="number" class="hue" data-f="hueLight" value="${c.hueLight || 0}" step="1" min="-90" max="90" aria-label="Rotazione tinta chiari">
+        <input type="number" class="hue" data-f="hueDark" value="${c.hueDark || 0}" step="1" min="-90" max="90" aria-label="Rotazione tinta scuri">
+        <button type="button" class="del" data-del="${i}" title="Rimuovi" ${i === 0 ? 'disabled' : ''}>×</button>
+      </div>`).join('');
+  }
+  $('colors').addEventListener('input', e => {
+    const row = e.target.closest('[data-i]'); if (!row) return;
+    const c = S.colors[+row.dataset.i], f = e.target.dataset.f;
+    if (f === 'on') { c.on = e.target.checked; row.classList.toggle('off', !c.on); }
+    else if (f === 'name') c.name = e.target.value;
+    else if (f === 'picker') { c.hex = e.target.value.toUpperCase(); row.querySelector('[data-f=hex]').value = c.hex; }
+    else if (f === 'hex') {
+      c.hex = e.target.value.trim();
+      const p = parseHex(c.hex); e.target.classList.toggle('invalid', !p);
+      if (p) row.querySelector('[data-f=picker]').value = rgbToHex(p).toLowerCase();
+    }
+    else if (f === 'hueLight' || f === 'hueDark') c[f] = parseFloat(e.target.value) || 0;
+    render();
+  });
+  $('colors').addEventListener('focusout', e => {
+    if (e.target.dataset.f !== 'hex') return;
+    const row = e.target.closest('[data-i]'), c = S.colors[+row.dataset.i], p = parseHex(c.hex);
+    if (p) { c.hex = rgbToHex(p); e.target.value = c.hex; save(); }
+  });
+  $('colors').addEventListener('click', e => {
+    const d = e.target.closest('[data-del]'); if (!d || d.disabled) return;
+    S.colors.splice(+d.dataset.del, 1);
+    S.selected = 0; renderColors(); render();
+  });
+  $('addColor').addEventListener('click', () => {
+    const used = new Set(S.colors.map(c => c.name)); let n = 'color', k = 2; while (used.has(n)) n = 'color' + k++;
+    S.colors.push({ name: n, hex: '#0EA5E9', on: true, hueLight: 0, hueDark: 0 }); renderColors(); render();
+  });
+  // Genera accent/success/warning/error armonizzati col brand (OKLCH)
+  function brandStates(brandHex, O) {
+    const b = O.rgbToOklch(O.parseHex(brandHex));
+    const wrap = h => ((h % 360) + 360) % 360;
+    const dist = (a, c) => { const d = Math.abs(wrap(a) - wrap(c)); return Math.min(d, 360 - d); };
+    const toward = (from, to, t) => { let d = wrap(to - from); if (d > 180) d -= 360; return wrap(from + d * t); };
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const bc = b.c < 0.03 ? null : b;                 // brand quasi grigio: niente spinta di tinta
+    // stato: tinta base, finestra di tinta ammessa, luminosità di base e banda, croma di base
+    const ST = {
+      success: { h: 150, hr: 18, l: 0.63, lb: [0.55, 0.70], c: 0.17 },
+      warning: { h: 72,  hr: 10, l: 0.78, lb: [0.72, 0.84], c: 0.16 },
+      error:   { h: 27,  hr: 6,  l: 0.58, lb: [0.52, 0.61], c: 0.20 }
+    };
+    const out = {};
+    for (const [k, s] of Object.entries(ST)) {
+      let h = s.h;
+      if (bc) { h = toward(s.h, b.h, 0.25); if (dist(h, s.h) > s.hr) h = toward(s.h, h, s.hr / dist(h, s.h)); }
+      const l = clamp(s.l * 0.65 + b.l * 0.35, s.lb[0], s.lb[1]);
+      const c = bc ? clamp(s.c * 0.6 + b.c * 0.4, s.c * 0.65, s.c * 1.1) : s.c * 0.85;
+      out[k] = O.rgbToHex(O.oklchToRgb(l, c, h).rgb);
+    }
+    // accent: vicino al brand (analogo) ma lontano dalle tinte di stato; se non c'è spazio, complementari divisi
+    const stateH = Object.values(ST).map(s => s.h);
+    const cands = [45, -45, 60, -60, 150, -150].map(d => wrap(b.h + d));
+    let ah = cands.find(h => Math.min(...stateH.map(x => dist(h, x))) >= 35);
+    if (ah === undefined) ah = cands[4];
+    if (!bc) ah = 285;
+    out.accent = O.rgbToHex(O.oklchToRgb(clamp(b.l, 0.5, 0.7), clamp(b.c, 0.1, 0.2), ah).rgb);
+    return out;
+  }
+  $('brandColors').addEventListener('click', () => {
+    const gen = brandStates(S.colors[0].hex, window.OKLCH);
+    Object.entries(gen).forEach(([name, hex]) => {
+      const c = S.colors.slice(1).find(x => x.name.toLowerCase() === name);
+      if (c) { c.hex = hex; c.on = true; } else S.colors.push({ name, hex, on: true, hueLight: 0, hueDark: 0 });
+    });
+    renderColors(); render(); window.showToast('Accent, success, warning ed error generati dal brand');
+  });
+  $('resetColors').addEventListener('click', () => {
+    const first = S.colors[0];
+    S.colors = clone(DEFAULT_COLORS); S.colors[0] = { ...S.colors[0], ...first, on: true };
+    S.selected = 0; renderColors(); render();
+  });
+
+  /* ---------- Cursori ---------- */
+  const SLIDERS = [
+    { k: 'cLight', label: 'Croma sullo step più chiaro', min: 0, max: 1, step: 0.005, fmt: v => (v * 100).toFixed(1).replace('.0', '') + '%' },
+    { k: 'cDark', label: 'Croma sullo step più scuro', min: 0, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+    { k: 'lMax', label: 'L dello step più chiaro', min: 0.85, max: 1, step: 0.005, fmt: v => (v * 100).toFixed(1) + '%' },
+    { k: 'darkDepth', label: 'Profondità degli scuri', min: 0.5, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' }
+  ];
+  const DARK_SLIDER = { k: 'darkChroma', label: 'Croma in dark mode', min: 0.4, max: 1.2, step: 0.01, fmt: v => Math.round(v * 100) + '%' };
+  function sliderHtml(def, val, scope) {
+    return `<div class="slider"><label for="sl-${def.k}"><span>${def.label}</span><output id="out-${def.k}">${def.fmt(val)}</output></label>
+      <input type="range" id="sl-${def.k}" data-scope="${scope}" data-k="${def.k}" min="${def.min}" max="${def.max}" step="${def.step}" value="${val}"></div>`;
+  }
+  function renderSliders() {
+    $('sliders').innerHTML = SLIDERS.map(d => sliderHtml(d, S.curve[d.k], 'curve')).join('');
+    $('darkSliders').innerHTML = sliderHtml(DARK_SLIDER, S.darkChroma, 'dark');
+  }
+  document.addEventListener('input', e => {
+    const t = e.target; if (t.type !== 'range') return;
+    const v = parseFloat(t.value);
+    if (t.dataset.scope === 'curve') { S.curve[t.dataset.k] = v; $('out-' + t.dataset.k).textContent = SLIDERS.find(d => d.k === t.dataset.k).fmt(v); }
+    else { S.darkChroma = v; $('out-darkChroma').textContent = DARK_SLIDER.fmt(v); }
+    render();
+  });
+  $('resetCurve').addEventListener('click', () => { S.curve = { ...CURVE }; renderSliders(); render(); });
+
+  /* ---------- Calcolo ---------- */
+  let model = null;
+  window.currentScale = [];
+
+  // Grigio di riferimento: grey-N = 255 × (1 − N/100) in sRGB (00 FFFFFF, 50 808080, 100 000000)
+  function greyScale(labels, steps) {
+    const custom = (S.greyCustom || '').split(/[\s,;]+/).filter(Boolean);
+    let warn = '', hexes = null;
+    if (custom.length) {
+      if (custom.length !== steps.length || custom.some(h => !parseHex(h)))
+        warn = `Grigi personalizzati: servono ${steps.length} HEX validi (ne ho ${custom.length}), uso il grigio di riferimento.`;
+      else hexes = custom.map(h => rgbToHex(parseHex(h)));
+    }
+    if (!hexes) hexes = steps.map(s => { const h = Math.round(255 * (1 - Math.min(100, Math.max(0, s)) / 100)).toString(16).padStart(2, '0'); return ('#' + h + h + h).toUpperCase(); });
+    const scale = hexes.map((hex, i) => { const rgb = parseHex(hex), o = rgbToOklch(rgb);
+      return { name: 'grey-' + labels[i], step: steps[i], label: labels[i], hex, rgb, l: o.l, c: o.c, h: o.h, isKey: false, clamped: false }; });
+    return { scale, warn };
+  }
+
+  function compute() {
+    const custom = els.steps.value.trim();
+    const opts = { count: parseInt(els.count.value, 10), start: parseFloat(els.start.value), increment: parseFloat(els.inc.value), key: parseFloat(els.key.value),
+      steps: custom ? custom.split(/[\s,;]+/) : null, curve: S.curve };
+    const { labels, steps } = stepLabels(opts);
+    const active = S.colors.map((c, i) => ({ ...c, i })).filter(c => c.i === 0 || c.on);
+    const bad = active.find(c => !parseHex(c.hex)); if (bad) throw new Error(`HEX non valido per "${bad.name || '?'}"`);
+    const names = active.map(c => cleanName(c.name));
+    const dup = names.find((n, i) => names.indexOf(n) !== i); if (dup !== undefined) throw new Error(`Due colori hanno lo stesso nome: "${dup}"`);
+    let refL = null;
+    const colors = active.map((c, n) => {
+      const light = generateScale(c.hex, { ...opts, prefix: cleanName(c.name), hueLight: c.hueLight, hueDark: c.hueDark, lightness: S.align && n > 0 ? refL : null });
+      if (n === 0) refL = light.map(x => x.l);
+      return { name: cleanName(c.name), i: c.i, hex: rgbToHex(parseHex(c.hex)), light, dark: darkScale(light, S.darkChroma) };
+    });
+    const g = greyScale(labels, steps);
+    return { colors, grey: { name: 'grey', light: g.scale, dark: darkScale(g.scale, 1) }, labels, steps, greyWarn: g.warn };
+  }
+
+  // Comprime indici consecutivi in intervalli di etichette, es. "60–100"
+  function ranges(idx, labels) {
+    const out = []; let a = idx[0], p = idx[0];
+    for (let k = 1; k <= idx.length; k++) {
+      if (k < idx.length && idx[k] === p + 1) { p = idx[k]; continue; }
+      out.push(a === p ? labels[a] : labels[a] + '–' + labels[p]);
+      if (k < idx.length) a = p = idx[k];
+    }
+    return out.join(', ');
+  }
+
+  // WCAG 2.x: AAA ≥ 7, AA ≥ 4.5 (testo normale), AA grande ≥ 3 (≥ 24px o ≥ 18.66px bold)
+  function wcagBadge(r) {
+    if (r >= 7) return '<span class="badge b-aaa" title="AAA: ok per qualsiasi testo">AAA</span>';
+    if (r >= 4.5) return '<span class="badge b-aa" title="AA: ok per testo normale">AA</span>';
+    if (r >= 3) return '<span class="badge b-lg" title="Solo testo grande (≥ 24px, o ≥ 18,66px bold) e icone">AA grande</span>';
+    return '<span class="badge b-no" title="Non passa WCAG">No</span>';
+  }
+  const bestFg = rgb => window.OKLCH.textOn(rgb);
+
+  function render() {
+    S.count = parseInt(els.count.value, 10); S.start = parseFloat(els.start.value); S.inc = parseFloat(els.inc.value);
+    S.key = parseFloat(els.key.value); S.steps = els.steps.value.trim();
+    S.align = els.align.checked; S.greyExport = els.greyExport.checked; S.darkOn = els.darkOn.checked; S.greyCustom = els.greyCustom.value;
+    ['count', 'start', 'inc'].forEach(k => els[k].disabled = !!S.steps);
+    if (!S.darkOn && S.mode === 'dark') S.mode = 'light';
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
+    document.querySelector('[data-mode=dark]').disabled = !S.darkOn;
+
+    try { model = compute(); els.key.classList.remove('invalid'); }
+    catch (e) {
+      els.key.classList.toggle('invalid', /riferimento/.test(e.message));
+      $('info').innerHTML = `<span class="clamped">${esc(e.message)}</span>`; return;
+    }
+    save();
+    window.currentScale = model.colors.flatMap(c => c.light);
+    window.currentModel = model;
+    document.dispatchEvent(new CustomEvent('scalechange'));
+
+    const mode = S.mode;
+    if (!model.colors.some(c => c.i === S.selected)) S.selected = model.colors[0].i;
+    const sel = model.colors.find(c => c.i === S.selected);
+    const scale = sel[mode], grey = model.grey[mode];
+
+    // info
+    const key = sel.light.find(x => x.isKey), base = rgbToOklch(parseHex(sel.hex));
+    const nClamped = model.colors.reduce((n, c) => n + c[mode].filter(x => x.clamped).length, 0);
+    const shifted = model.colors.filter(c => c.light.some(x => x.keyShifted)).map(c => c.name);
+    $('info').innerHTML = `<b>${esc(sel.name)}</b>: riferimento <code>${esc(key.name)}</code> = <code>${sel.hex}</code> · L <code>${(base.l * 100).toFixed(2)}%</code> · C <code>${base.c.toFixed(4)}</code> · H <code>${base.h.toFixed(2)}°</code>` +
+      (nClamped ? ` · <span class="clamped">${nClamped} step ridotti al gamut sRGB</span>` : '') +
+      (shifted.length ? ` · <span class="clamped">luminosità allineata: riferimento ricalcolato per ${esc(shifted.join(', '))}</span>` : '') +
+      (model.greyWarn ? ` · <span class="clamped">${esc(model.greyWarn)}</span>` : '');
+
+    // panoramica: grigio + tutte le scale
+    const stripRow = (lbl, sc, isGrey) => `<div class="lbl${isGrey ? ' grey' : ''}" title="${esc(lbl)}">${esc(lbl)}</div><div class="strip">` +
+      sc.map(x => `<div class="${x.isKey ? 'k' : ''}" style="background:${x.hex};color:${bestFg(x.rgb)}" title="${esc(x.name)} ${x.hex}"></div>`).join('') + '</div>';
+    $('overview').innerHTML = `<div></div><div class="strip labels">${model.labels.map(l => `<div>${esc(l)}</div>`).join('')}</div>` +
+      stripRow('grey', grey, true) + model.colors.map(c => stripRow(c.name, c[mode])).join('');
+
+    // selettore colore + sorgente del testo per le coppie
+    const srcName = S.pairSrc === 'grey' ? 'grey' : sel.name;
+    $('tabs').innerHTML = model.colors.map(c => `<button type="button" data-sel="${c.i}" aria-pressed="${c.i === S.selected}"><span class="dot" style="background:${c.hex}"></span>${esc(c.name)}</button>`).join('') +
+      `<span class="sep"></span><label for="pairSrc">Testo leggibile: usa step di</label>
+       <select id="pairSrc"><option value="self"${S.pairSrc !== 'grey' ? ' selected' : ''}>${esc(sel.name)}</option><option value="grey"${S.pairSrc === 'grey' ? ' selected' : ''}>grey</option></select>`;
+
+    // tabella
+    const textSc = S.pairSrc === 'grey' ? grey : scale;
+    const W = { r: 1, g: 1, b: 1 }, K = { r: 0, g: 0, b: 0 };
+    const head = `<div class="row head"><div>Step</div><div>Grey</div><div>Nome</div><div class="hexcol">HEX</div><div class="oklch">OKLCH</div><div class="dl" title="Differenza di luminosità OKLCH rispetto al grigio dello stesso step">ΔL grey</div><div>Testo bianco</div><div>Testo nero</div><div class="pairs">Testo ${esc(srcName)} leggibile</div></div>`;
+    $('scale').innerHTML = head + scale.map((x, i) => {
+      const g = grey[i];
+      const cw = contrast(x.rgb, W), ck = contrast(x.rgb, K);
+      const wc = (ratio, txt) => `<div class="wcag" title="Testo ${txt === '#fff' ? 'bianco' : 'nero'}: contrasto ${ratio.toFixed(2)}:1">` +
+        `<span class="aa" style="background:${x.hex};color:${txt}">Aa</span><span class="ratio">${ratio.toFixed(1)}</span>${wcagBadge(ratio)}</div>`;
+      const dL = (x.l - g.l) * 100;
+      const aa = [], aaa = [];
+      textSc.forEach((t, j) => { const r = contrast(x.rgb, t.rgb); if (r >= 7) aaa.push(j); if (r >= 4.5) aa.push(j); });
+      const tip = mode === 'dark' ? ` (= ${sel.name}-${x.from} della scala chiara)` : '';
+      return `<div class="row${x.isKey ? ' key' : ''}">
+        <button class="chip" style="background:${x.hex};color:${bestFg(x.rgb)}" data-copy="${x.hex}" title="Copia HEX${esc(tip)}">${esc(x.label)}</button>
+        <button class="chip gchip" style="background:${g.hex};color:${bestFg(g.rgb)}" data-copy="${g.hex}" title="${esc(g.name)} ${g.hex}">${g.hex.slice(1)}</button>
+        <div class="name" title="${esc(x.name + tip)}">${esc(x.name)}</div>
+        <button class="copy mono hexcol" data-copy="${x.hex}" title="Copia HEX">${x.hex}</button>
+        <button class="copy mono oklch${x.clamped ? ' clamped' : ''}" data-copy="${fmtOklch(x)}" title="Copia OKLCH${x.clamped ? ' (croma ridotta per il gamut sRGB)' : ''}">${fmtOklch(x)}</button>
+        <div class="dl${Math.abs(dL) > 5 ? ' warn' : ''}" title="L ${(x.l * 100).toFixed(1)}% contro grey ${(g.l * 100).toFixed(1)}%">${dL >= 0 ? '+' : ''}${dL.toFixed(1)}</div>
+        ${wc(cw, '#fff')}
+        ${wc(ck, '#000')}
+        <div class="pairs" title="Step di ${esc(srcName)} usabili come testo su ${esc(x.name)}">
+          <div><b>AA</b> ${aa.length ? ranges(aa, model.labels) : '<span class="none">nessuno</span>'}</div>
+          <div><b>AAA</b> ${aaa.length ? ranges(aaa, model.labels) : '<span class="none">nessuno</span>'}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    if ($('matrixBox').open) renderMatrix();
+  }
+
+  function renderMatrix() {
+    if (!model) return;
+    const sel = model.colors.find(c => c.i === S.selected), mode = S.mode;
+    const bg = sel[mode], tx = S.pairSrc === 'grey' ? model.grey[mode] : bg;
+    let h = `<table class="matrix"><thead><tr><th>sfondo ↓ · testo →</th>${tx.map(t => `<th title="${esc(t.name)}">${esc(t.label)}</th>`).join('')}</tr></thead><tbody>`;
+    bg.forEach(b => {
+      h += `<tr><th>${esc(b.name)}</th>` + tx.map(t => {
+        const r = contrast(b.rgb, t.rgb), cls = r >= 7 ? 'aaa' : r >= 4.5 ? 'aa' : r >= 3 ? 'lg' : 'f';
+        return `<td class="${cls}" style="background:${b.hex};color:${t.hex}" title="${esc(t.name)} su ${esc(b.name)}: ${r.toFixed(2)}:1">${r.toFixed(1)}</td>`;
+      }).join('') + '</tr>';
+    });
+    $('matrix').innerHTML = h + '</tbody></table>';
+  }
+  $('matrixBox').addEventListener('toggle', () => { if ($('matrixBox').open) renderMatrix(); });
+
+  /* ---------- Export (registro estendibile) ----------
+     Ogni exporter riceve (scalaPiatta, ctx): scalaPiatta = tutti gli step chiari di tutti i colori esportati,
+     ctx = { colors:[{name, light, dark}], grey, darkOn, mode, labels }. Restituisce testo da copiare, null (file scaricato) o false (nessun messaggio). */
+  function ctx() {
+    const cols = model.colors.map(c => ({ name: c.name, light: c.light, dark: c.dark }));
+    if (S.greyExport) cols.unshift({ name: 'grey', light: model.grey.light, dark: model.grey.dark, isGrey: true });
+    return { colors: cols, grey: model.grey, darkOn: S.darkOn, mode: S.mode, labels: model.labels };
+  }
+  const flat = (cx, mode) => cx.colors.flatMap(c => c[mode]);
+  const slug = () => (model.colors[0].name || 'color').replace(/[^\w-]+/g, '-');
+  const cssVars = (list, ind) => list.map(x => `${ind}--${x.name}: ${x.hex}; /* ${fmtOklch(x)} */`).join('\n');
+  const EXPORTERS = {
+    hexlist: { label: 'Copia HEX', run: (sc, cx) => {
+      const one = m => cx.colors.map(c => c[m].map(x => `${x.name}\t${x.hex}`).join('\n')).join('\n\n');
+      return cx.darkOn ? 'LIGHT\n' + one('light') + '\n\nDARK\n' + one('dark') : one('light');
+    } },
+    css: { label: 'Copia variabili CSS', run: (sc, cx) => ':root {\n' + cssVars(flat(cx, 'light'), '  ') + '\n}' +
+      (cx.darkOn ? '\n\n:root[data-theme="dark"] {\n' + cssVars(flat(cx, 'dark'), '  ') + '\n}\n\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {\n' +
+        cssVars(flat(cx, 'dark'), '    ') + '\n  }\n}' : '') },
+    json: { label: 'Copia JSON', run: (sc, cx) => {
+      const m = mode => Object.fromEntries(cx.colors.map(c => [c.name, c[mode].map(x => ({ name: x.name, step: x.step, hex: x.hex, oklch: fmtOklch(x) }))]));
+      return JSON.stringify(cx.darkOn ? { light: m('light'), dark: m('dark') } : m('light'), null, 2);
+    } },
+    svg: { label: 'Copia SVG per Figma', run: (sc, cx) => buildSvg(cx) },
+    svgfile: { label: 'Scarica SVG', run: (sc, cx) => { download(buildSvg(cx), slug() + (cx.mode === 'dark' ? '-dark' : '') + '-scale.svg', 'image/svg+xml'); return null; } }
+  };
+  window.registerExporter = function (id, def) {
+    EXPORTERS[id] = def;
+    if (!document.querySelector(`[data-export="${id}"]`)) {
+      const b = document.createElement('button'); b.dataset.export = id; b.textContent = def.label;
+      $('extraActions').before(b);
+    }
+  };
+  window.downloadFile = download;
+
+  // SVG: una colonna per colore (incluso grey se richiesto), nella modalità di anteprima corrente
+  function buildSvg(cx) {
+    const w = 240, h = 48, gap = 16, font = 'Inter, Helvetica, Arial, sans-serif', mode = cx.mode;
+    const cols = cx.colors.map((c, ci) => {
+      const x0 = ci * (w + gap);
+      return `<g id="${esc(c.name)}${mode === 'dark' ? '-dark' : ''}">\n` + c[mode].map((x, i) => {
+        const fg = bestFg(x.rgb) === '#000' ? '#000000' : '#FFFFFF', y = i * h;
+        return `<g id="${esc(x.name)}"><rect x="${x0}" y="${y}" width="${w}" height="${h}" fill="${x.hex}"/>` +
+          `<text x="${x0 + 14}" y="${y + 29}" font-family="${font}" font-size="14" font-weight="600" fill="${fg}">${esc(x.name)}</text>` +
+          `<text x="${x0 + w - 14}" y="${y + 29}" font-family="${font}" font-size="13" text-anchor="end" fill="${fg}">${x.hex}</text></g>`;
+      }).join('\n') + '\n</g>';
+    }).join('\n');
+    const W = cx.colors.length * (w + gap) - gap, H = h * cx.labels.length;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n${cols}\n</svg>`;
+  }
+
+  function download(text, filename, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+    a.download = filename; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } finally { t.remove(); }
+    }
+  }
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  window.showToast = toast;
+
+  document.addEventListener('click', async e => {
+    const c = e.target.closest('[data-copy]');
+    if (c) { await copy(c.dataset.copy); toast('Copiato ' + c.dataset.copy); return; }
+    const s = e.target.closest('[data-sel]');
+    if (s) { S.selected = +s.dataset.sel; render(); return; }
+    const m = e.target.closest('[data-mode]');
+    if (m && !m.disabled) { S.mode = m.dataset.mode; render(); return; }
+    const x = e.target.closest('[data-export]');
+    if (x && EXPORTERS[x.dataset.export] && model) {
+      const cx = ctx();
+      const out = EXPORTERS[x.dataset.export].run(flat(cx, 'light'), cx);
+      if (typeof out === 'string') { await copy(out); toast('Copiato negli appunti'); }
+      else if (out !== false) toast('File scaricato');
+    }
+  });
+  document.addEventListener('change', e => { if (e.target.id === 'pairSrc') { S.pairSrc = e.target.value; render(); } });
+
+  ['count', 'start', 'inc', 'key', 'steps', 'greyCustom'].forEach(k => els[k].addEventListener('input', render));
+  ['align', 'greyExport', 'darkOn'].forEach(k => els[k].addEventListener('change', render));
+  $('presetRef').addEventListener('click', () => { els.steps.value = REF_STEPS; els.key.value = 50; render(); });
+  $('presetReg').addEventListener('click', () => { els.steps.value = ''; els.count.value = 20; els.start.value = 5; els.inc.value = 5; els.key.value = 50; render(); });
+
+  // Usati dal generatore di tinte
+  window.addScaleColor = function (name, hex) {
+    const used = new Set(S.colors.map(c => c.name)); let n = name, k = 2; while (used.has(n)) n = name + '-' + k++;
+    S.colors.push({ name: n, hex, on: true, hueLight: 0, hueDark: 0 }); renderColors(); render();
+    return n;
+  };
+  window.selectedScaleHex = () => { const c = S.colors[S.selected] || S.colors[0]; return parseHex(c.hex) ? rgbToHex(parseHex(c.hex)) : null; };
+  window.copyText = copy;
+  $('shareBtn').addEventListener('click', async () => {
+    save();
+    await copy(window.ShareState.url());
+    toast('Link copiato: riapre la pagina con questi colori e impostazioni');
+  });
+  if (window.ShareState.fromLink()) setTimeout(() => toast('Impostazioni caricate dal link'), 300);
+
+  renderColors(); renderSliders(); render();
+})();
+</script>
+<script>
+/* ---------- Export variabili Figma (formato DTCG, import nativo di Figma) ----------
+   Figma importa un file .tokens.json per modo: stessi nomi in Light e Dark → una collezione con due modi. */
+(function () {
+  if (!window.registerExporter) return;
+  const r4 = v => Math.round(v * 10000) / 10000;
+  function tokens(list, isDark) {
+    const out = {};
+    list.forEach(x => {
+      out[x.name] = {
+        $type: 'color',
+        $value: { colorSpace: 'srgb', components: [r4(x.rgb.r), r4(x.rgb.g), r4(x.rgb.b)], alpha: 1, hex: x.hex.toUpperCase() },
+        $description: `oklch(${(x.l * 100).toFixed(2)}% ${x.c.toFixed(4)} ${x.h.toFixed(2)})` +
+          (isDark && x.from !== undefined ? ` · dark = step ${x.from} chiaro` : '') +
+          (x.isKey ? ' · colore di riferimento' : '') + (x.clamped ? ' · croma ridotta al gamut sRGB' : '')
+      };
+      if (window.tr) out[x.name].$description = window.tr(out[x.name].$description);
+    });
+    return JSON.stringify(out, null, 2);
+  }
+  const listOf = (cx, mode) => cx.colors.flatMap(c => c[mode]);
+  window.figmaTokens = scale => tokens(scale, false);   // compatibilità con la versione precedente
+  window.registerExporter('figmaFile', {
+    label: 'Scarica variabili Figma (.json)',
+    run(scale, cx) {
+      window.downloadFile(tokens(listOf(cx, 'light'), false), 'Light.tokens.json', 'application/json');
+      if (cx.darkOn) setTimeout(() => window.downloadFile(tokens(listOf(cx, 'dark'), true), 'Dark.tokens.json', 'application/json'), 600);
+      window.showToast(cx.darkOn ? 'Scaricati Light.tokens.json e Dark.tokens.json' : 'Scaricato Light.tokens.json');
+      return false;
+    }
+  });
+  window.registerExporter('figmaCopy', { label: 'Copia variabili Figma', run: (scale, cx) => tokens(listOf(cx, cx.mode), cx.mode === 'dark') });
+})();
+</script>
+<script>
+/* ---------- Generatore di tinte: complementare, analoghi, triade (rotazione di H in OKLCH, L e C invariati) ---------- */
+(function () {
+  const { parseHex, rgbToOklch, oklchToRgb, rgbToHex, contrast } = window.OKLCH;
+  const $ = id => document.getElementById(id);
+  const STORE = 'oklch-tint-generator-v1';
+  let st = { hex: (window.selectedScaleHex && window.selectedScaleHex()) || '#3B82F6', spread: 30 };
+  try { Object.assign(st, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+  if (window.ShareState.get('t')) Object.assign(st, window.ShareState.get('t'));
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) {} window.ShareState.write('t', st); };
+  const norm = h => { const p = parseHex(h); return p ? rgbToHex(p) : null; };
+  const fg = rgb => window.OKLCH.textOn(rgb);
+
+  function rotate(base, deg, srcRgb) {
+    if (deg === 0) return { hex: rgbToHex(srcRgb), rgb: srcRgb, h: base.h, clamped: false };
+    const h = ((base.h + deg) % 360 + 360) % 360, o = oklchToRgb(base.l, base.c, h);
+    return { hex: rgbToHex(o.rgb), rgb: o.rgb, h, clamped: o.clamped };
+  }
+  const swatch = (x, label, name, isBase) => `<div class="sw${isBase ? ' base' : ''}">
+      <button type="button" class="col" data-copy="${x.hex}" style="background:${x.hex};color:${fg(x.rgb)}" title="Copia ${x.hex}${x.clamped ? ' · croma ridotta al gamut sRGB' : ''}">
+        <small>${label}</small><b>${x.hex}${x.clamped ? ' *' : ''}</b><small>H ${x.h.toFixed(0)}°</small></button>
+      ${isBase ? '' : `<button type="button" class="add" data-addcolor="${name}" data-hex="${x.hex}" title="Aggiungi ai colori della scala">+</button>`}
+    </div>`;
+
+  function render() {
+    const rgb = parseHex(st.hex);
+    $('tgHex').classList.toggle('invalid', !rgb);
+    if (!rgb) return;
+    const base = rgbToOklch(rgb), s = st.spread;
+    $('tgSpreadOut').textContent = s + '°';
+    const groups = [
+      { t: 'Complementare', d: '180°', items: [[0, 'base'], [180, 'complementare', 'complementary']] },
+      { t: 'Analoghi', d: `±${s}°`, items: [[-2 * s, `−${2 * s}°`, 'analogous-' + (2 * s) + 'm'], [-s, `−${s}°`, 'analogous-' + s + 'm'], [0, 'base'], [s, `+${s}°`, 'analogous-' + s], [2 * s, `+${2 * s}°`, 'analogous-' + (2 * s)]] },
+      { t: 'Triade', d: '120°', items: [[0, 'base'], [120, '+120°', 'triad-120'], [240, '+240°', 'triad-240']] }
+    ];
+    let clamped = 0;
+    $('tgHarm').innerHTML = groups.map(g => `<div class="hgroup"><h3>${g.t}<span>${g.d}</span></h3><div class="hrow">` +
+      g.items.map(([deg, lbl, name]) => { const x = rotate(base, deg, rgb); if (x.clamped) clamped++; return swatch(x, lbl, name, deg === 0); }).join('') + '</div></div>').join('');
+    $('tgInfo').innerHTML = `Base <code>${norm(st.hex)}</code> · L <code>${(base.l * 100).toFixed(2)}%</code> · C <code>${base.c.toFixed(4)}</code> · H <code>${base.h.toFixed(2)}°</code>` +
+      (base.c < 0.02 ? ' · <span class="clamped">colore quasi neutro: ruotare la tinta cambia poco</span>' : '') +
+      (clamped ? ' · <span class="clamped">* croma ridotta per restare in sRGB</span>' : '');
+    save();
+  }
+
+  function setHex(h) { const n = norm(h); if (!n) return; st.hex = n; $('tgHex').value = n; $('tgPicker').value = n.toLowerCase(); render(); }
+  $('tgHex').value = norm(st.hex) || '#3B82F6'; $('tgPicker').value = (norm(st.hex) || '#3B82F6').toLowerCase(); $('tgSpread').value = st.spread;
+  $('tgHex').addEventListener('input', () => { st.hex = $('tgHex').value.trim(); const n = norm(st.hex); if (n) $('tgPicker').value = n.toLowerCase(); render(); });
+  $('tgHex').addEventListener('blur', () => { const n = norm($('tgHex').value); if (n) $('tgHex').value = n; });
+  $('tgPicker').addEventListener('input', () => setHex($('tgPicker').value));
+  $('tgSpread').addEventListener('input', () => { st.spread = +$('tgSpread').value; render(); });
+  $('tgFromScale').addEventListener('click', () => { const h = window.selectedScaleHex && window.selectedScaleHex(); if (h) setHex(h); });
+  $('tgHarm').addEventListener('click', e => {
+    const b = e.target.closest('[data-addcolor]'); if (!b || !window.addScaleColor) return;
+    const n = window.addScaleColor(b.dataset.addcolor, b.dataset.hex);
+    window.showToast && window.showToast(`Aggiunto "${n}" ai colori della scala`);
+  });
+  render();
+})();
+</script>
+<script>
+/* ---------- Palette generator: palette armoniche in OKLCH con colori bloccabili ----------
+   I colori bloccati fanno da àncora: la tinta di partenza è quella del primo bloccato, le altre tinte
+   seguono lo schema di armonia scelto; luminosità e croma variano per dare contrasto alla palette. */
+(function () {
+  const { parseHex, rgbToOklch, oklchToRgb, rgbToHex, contrast } = window.OKLCH;
+  const $ = id => document.getElementById(id);
+  const STORE = 'oklch-palette-generator-v1';
+  const ICON = {
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>'
+  };
+  let st = { colors: [], mode: 'auto', count: 5 };
+  try { Object.assign(st, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+  if (window.ShareState.get('p')) Object.assign(st, window.ShareState.get('p'));
+  const history = [];
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) {} window.ShareState.write('p', { colors: st.colors, mode: st.mode, count: st.count, lastScheme: st.lastScheme }); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const wrap = h => ((h % 360) + 360) % 360;
+  const fg = rgb => window.OKLCH.textOn(rgb);
+
+  // Offset di tinta per ogni schema (rispetto alla tinta àncora)
+  const SCHEMES = {
+    analog: n => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * rnd(14, 28)),
+    mono:   n => Array.from({ length: n }, () => rnd(-8, 8)),
+    comp:   n => Array.from({ length: n }, (_, i) => (i % 2 ? 180 : 0) + rnd(-12, 12)),
+    split:  n => Array.from({ length: n }, (_, i) => [0, 150, 210][i % 3] + rnd(-8, 8)),
+    triad:  n => Array.from({ length: n }, (_, i) => [0, 120, 240][i % 3] + rnd(-8, 8)),
+    tetrad: n => Array.from({ length: n }, (_, i) => [0, 90, 180, 270][i % 4] + rnd(-6, 6))
+  };
+  const NAMES = { analog: 'analoghi', mono: 'monocromatica', comp: 'complementare', split: 'complementari divisi', triad: 'triade', tetrad: 'tetrade' };
+
+  function generate() {
+    const n = Math.max(2, Math.min(10, parseInt($('pgCount').value, 10) || 5));
+    st.count = n;
+    if (st.colors.length) history.push(JSON.stringify(st.colors));
+    if (history.length > 50) history.shift();
+    // adatta il numero di colori mantenendo quelli bloccati
+    let cols = st.colors.slice(0, n);
+    while (cols.length < n) cols.push({ hex: null, locked: false });
+    const locked = cols.filter(c => c.locked && c.hex).map(c => rgbToOklch(parseHex(c.hex)));
+    const scheme = st.mode === 'auto' ? pick(Object.keys(SCHEMES)) : st.mode;
+    const anchor = locked.find(o => o.c > 0.02);
+    const baseH = anchor ? anchor.h : rnd(0, 360);
+    const baseC = anchor ? Math.min(0.2, Math.max(0.05, anchor.c)) : rnd(0.07, 0.16);
+    const offs = SCHEMES[scheme](n).sort(() => Math.random() - 0.5);
+    // luminosità distribuite tra scuro e chiaro, mescolate, evitando quelle già occupate dai bloccati
+    const lMin = rnd(0.3, 0.45), lMax = rnd(0.82, 0.95);
+    let Ls = Array.from({ length: n }, (_, i) => lMin + (lMax - lMin) * (i / (n - 1)) + rnd(-0.03, 0.03));
+    locked.forEach(o => { let bi = 0; Ls.forEach((L, i) => { if (Math.abs(L - o.l) < Math.abs(Ls[bi] - o.l)) bi = i; }); Ls.splice(bi, 1); });
+    Ls.sort(() => Math.random() - 0.5);
+    let k = 0;
+    cols = cols.map((c, i) => {
+      if (c.locked && c.hex) return c;
+      const L = Ls[k++] ?? rnd(lMin, lMax);
+      const ext = Math.abs(L - 0.65) / 0.35;                    // meno croma verso gli estremi di luminosità
+      const C = baseC * rnd(0.6, 1.15) * (1 - 0.45 * ext);
+      const o = oklchToRgb(L, Math.max(0.01, C), wrap(baseH + offs[i]));
+      return { hex: rgbToHex(o.rgb), locked: false };
+    });
+    // senza colori bloccati la palette va dal più chiaro al più scuro
+    if (!locked.length) cols.sort((a, b) => rgbToOklch(parseHex(b.hex)).l - rgbToOklch(parseHex(a.hex)).l);
+    st.colors = cols; st.lastScheme = scheme;
+    render(); save();
+  }
+
+  function render() {
+    $('pgMode').value = st.mode; $('pgCount').value = st.count;
+    $('pgPal').innerHTML = st.colors.map((c, i) => {
+      const rgb = parseHex(c.hex), o = rgbToOklch(rgb), f = fg(rgb);
+      return `<div class="pcol${c.locked ? ' locked' : ''}" style="background:${c.hex};color:${f}">
+        <div class="ptools">
+          <button type="button" class="ib lock" data-lock="${i}" aria-pressed="${!!c.locked}" title="${c.locked ? 'Sblocca' : 'Blocca questo colore'}">${c.locked ? ICON.lock : ICON.unlock}</button>
+          <span class="ib" title="Cambia colore">${ICON.edit}<input type="color" data-edit="${i}" value="${c.hex.toLowerCase()}" aria-label="Cambia colore"></span>
+          <button type="button" class="ib" data-addpal="${i}" title="Aggiungi ai colori della scala">${ICON.plus}</button>
+        </div>
+        <button type="button" class="phex" data-copy="${c.hex}" title="Copia HEX">${c.hex.slice(1)}</button>
+        <div class="pmeta">L ${(o.l * 100).toFixed(0)} · C ${o.c.toFixed(2)} · H ${o.h.toFixed(0)}°</div>
+      </div>`;
+    }).join('');
+    const nl = st.colors.filter(c => c.locked).length;
+    $('pgInfo').textContent = (st.lastScheme ? 'Armonia: ' + NAMES[st.lastScheme] : '') + (nl ? ` · ${nl} ${nl === 1 ? 'colore bloccato' : 'colori bloccati'}` : '');
+    $('pgUndo').disabled = !history.length;
+    document.dispatchEvent(new CustomEvent('palettechange'));
+  }
+  window.PaletteGen = {
+    colors: () => st.colors.map(c => c.hex),
+    set(hexes) {
+      history.push(JSON.stringify(st.colors));
+      st.colors = hexes.map((h, i) => ({ hex: h, locked: !!(st.colors[i] && st.colors[i].locked) }));
+      st.count = st.colors.length; st.lastScheme = null; render(); save();
+    }
+  };
+
+  $('pgGen').addEventListener('click', generate);
+  $('pgUndo').addEventListener('click', () => { if (!history.length) return; st.colors = JSON.parse(history.pop()); st.count = st.colors.length; st.lastScheme = null; render(); save(); });
+  $('pgMode').addEventListener('change', () => { st.mode = $('pgMode').value; save(); });
+  $('pgCount').addEventListener('change', generate);
+  $('pgPal').addEventListener('click', e => {
+    const l = e.target.closest('[data-lock]');
+    if (l) { const c = st.colors[+l.dataset.lock]; c.locked = !c.locked; render(); save(); return; }
+    const a = e.target.closest('[data-addpal]');
+    if (a && window.addScaleColor) { const n = window.addScaleColor('palette-' + (+a.dataset.addpal + 1), st.colors[+a.dataset.addpal].hex); window.showToast(`Aggiunto "${n}" ai colori della scala`); }
+  });
+  $('pgPal').addEventListener('input', e => {       // anteprima dal vivo mentre si sceglie il colore
+    const ed = e.target.closest('[data-edit]'); if (!ed) return;
+    const col = ed.closest('.pcol'), h = ed.value.toUpperCase(), rgb = parseHex(h); if (!rgb) return;
+    col.style.background = h; col.style.color = fg(rgb);
+    col.querySelector('.phex').textContent = h.slice(1);
+  });
+  $('pgPal').addEventListener('change', e => {
+    const ed = e.target.closest('[data-edit]'); if (!ed) return;
+    history.push(JSON.stringify(st.colors));
+    st.colors[+ed.dataset.edit] = { hex: ed.value.toUpperCase(), locked: true };   // un colore scelto a mano viene bloccato
+    render(); save();
+  });
+  $('pgCopy').addEventListener('click', async () => { await window.copyText(st.colors.map(c => c.hex).join(', ')); window.showToast('Copiato negli appunti'); });
+  $('pgAddAll').addEventListener('click', () => { st.colors.forEach((c, i) => window.addScaleColor('palette-' + (i + 1), c.hex)); window.showToast(`Aggiunti ${st.colors.length} colori alla scala`); });
+  // barra spaziatrice: genera, se non si sta scrivendo in un campo
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target; if (t.closest && t.closest('input, textarea, select, button, [contenteditable]')) return;
+    e.preventDefault(); generate();
+  });
+
+  if (st.colors.length && st.colors.every(c => parseHex(c.hex))) render(); else { st.colors = []; generate(); }
+})();
+</script>
+<script>
+/* ---------- Variazioni della palette ----------
+   Sfumature (verso bianco/nero in OKLab), saturazione (croma OKLCH), tinta (rotazione H), temperatura,
+   daltonismo (simulazione Machado 2009 in RGB lineare), luminosità (L OKLCH), gradiente e tema chiaro/scuro. */
+(function () {
+  const { parseHex, rgbToOklch, oklchToRgb, rgbToHex, contrast } = window.OKLCH;
+  const $ = id => document.getElementById(id);
+  const KEY = 'oklch-variations-tab';
+  const TABS = [['shade', 'Sfumature'], ['sat', 'Saturazione'], ['hue', 'Tinta'], ['temp', 'Temperatura'], ['blind', 'Daltonismo'], ['lum', 'Luminosità'], ['grad', 'Gradiente'], ['theme', 'Tema']];
+  let tab = 'shade';
+  try { const t = localStorage.getItem(KEY); if (TABS.some(x => x[0] === t)) tab = t; } catch (e) {}
+
+  const toLin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  const toSrgb = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  const cl = v => Math.min(1, Math.max(0, v));
+  const fg = rgb => window.OKLCH.textOn(rgb);
+  const lch = hex => rgbToOklch(parseHex(hex));
+  const fromLch = (L, C, H) => rgbToHex(oklchToRgb(cl(L), Math.max(0, C), ((H % 360) + 360) % 360).rgb);
+  const toLab = o => ({ L: o.l, a: o.c * Math.cos(o.h * Math.PI / 180), b: o.c * Math.sin(o.h * Math.PI / 180) });
+  const fromLab = ({ L, a, b }) => fromLch(L, Math.hypot(a, b), Math.atan2(b, a) * 180 / Math.PI);
+  const mixLab = (x, y, t) => ({ L: x.L + (y.L - x.L) * t, a: x.a + (y.a - x.a) * t, b: x.b + (y.b - x.b) * t });
+  const WHITE = { L: 1, a: 0, b: 0 }, BLACK = { L: 0, a: 0, b: 0 };
+  const pct = k => (k > 0 ? '+' : '−') + Math.abs(k) + '%';
+  const ladder = (fn, unit) => {                       // righe da +90 a −90 con l'originale in mezzo
+    const rows = [];
+    for (let k = 9; k >= -9; k--) rows.push({ label: k === 0 ? 'Originale' : unit(k), orig: k === 0, map: k === 0 ? (h => h) : (h => fn(h, k)) });
+    return rows;
+  };
+
+  // Machado et al. 2009, severità 1 (dicromatismo); le anomalie usano severità ~0,6 (interpolazione)
+  const MACHADO = {
+    protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+    tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+  };
+  function simulate(hex, type, sev) {
+    const c = parseHex(hex), v = [toLin(c.r), toLin(c.g), toLin(c.b)];
+    let out;
+    if (type === 'achro') { const y = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; out = [y, y, y]; }
+    else { const M = MACHADO[type]; out = M.map((row, i) => { const sim = row[0] * v[0] + row[1] * v[1] + row[2] * v[2]; return v[i] + (sim - v[i]) * sev; }); }
+    return rgbToHex({ r: cl(toSrgb(cl(out[0]))), g: cl(toSrgb(cl(out[1]))), b: cl(toSrgb(cl(out[2]))) });
+  }
+
+  const BUILD = {
+    shade: () => ladder((h, k) => fromLab(mixLab(toLab(lch(h)), k > 0 ? WHITE : BLACK, Math.abs(k) / 10)), k => pct(k * 10)),
+    sat: () => ladder((h, k) => { const o = lch(h); return fromLch(o.l, o.c * (1 + k / 10), o.h); }, k => pct(k * 10)),
+    hue: () => ladder((h, k) => { const o = lch(h); return fromLch(o.l, o.c, o.h + k * 4); }, k => (k > 0 ? '+' : '−') + Math.abs(k * 4) + '°'),
+    temp: () => ladder((h, k) => {                  // verso l'arancio (caldo) o l'azzurro (freddo) nel piano a/b
+      const o = toLab(lch(h)), dir = (k > 0 ? 65 : 245) * Math.PI / 180, d = Math.abs(k) * 0.009;
+      return fromLab({ L: o.L, a: o.a + d * Math.cos(dir), b: o.b + d * Math.sin(dir) });
+    }, k => (k > 0 ? 'più calda ' : 'più fredda ') + Math.abs(k * 10) + '%'),
+    lum: () => ladder((h, k) => { const o = lch(h); return fromLch(o.l + k * 0.03, o.c, o.h); }, k => (k > 0 ? '+' : '−') + Math.abs(k * 3) + ' L'),
+    blind: () => [
+      { label: 'Originale', orig: true, map: h => h },
+      { label: 'Protanopia', map: h => simulate(h, 'protan', 1) },
+      { label: 'Deuteranopia', map: h => simulate(h, 'deutan', 1) },
+      { label: 'Tritanopia', map: h => simulate(h, 'tritan', 1) },
+      { label: 'Protanomalia', map: h => simulate(h, 'protan', 0.6) },
+      { label: 'Deuteranomalia', map: h => simulate(h, 'deutan', 0.6) },
+      { label: 'Tritanomalia', map: h => simulate(h, 'tritan', 0.6) },
+      { label: 'Acromatopsia', map: h => simulate(h, 'achro', 1) }
+    ],
+    theme: () => [
+      { label: 'Chiaro', orig: true, map: h => h },
+      { label: 'Scuro', map: h => { const o = lch(h); return fromLch(Math.min(0.95, Math.max(0.16, 1.08 - o.l)), o.c * 0.85, o.h); } }
+    ]
+  };
+
+  function render() {
+    const pal = window.PaletteGen ? window.PaletteGen.colors() : [];
+    $('varTabs').innerHTML = TABS.map(([k, l]) => `<button type="button" role="tab" data-vtab="${k}" aria-selected="${k === tab}">${l}</button>`).join('');
+    if (!pal.length) { $('varBody').innerHTML = ''; return; }
+    if (tab === 'grad') {
+      const labs = pal.map(h => toLab(lch(h))), N = pal.length * 6, steps = [];
+      for (let i = 0; i < N; i++) { const t = i / (N - 1) * (labs.length - 1), j = Math.min(labs.length - 2, Math.floor(t)); steps.push(fromLab(mixLab(labs[j], labs[j + 1], t - j))); }
+      $('varBody').innerHTML = `<div class="vgrad" style="background:linear-gradient(90deg, ${steps.join(', ')})"></div>` +
+        `<div class="vgrad-steps">${steps.map(h => `<button type="button" data-copy="${h}" title="Copia ${h}" style="background:${h};color:${fg(parseHex(h))}">${h.slice(1)}</button>`).join('')}</div>`;
+      return;
+    }
+    const rows = BUILD[tab]().map(r => ({ ...r, hexes: pal.map(r.map) }));
+    window._variationRows = rows;
+    $('varBody').innerHTML = `<table class="vt${rows.length < 4 ? ' tall' : ''}"><tbody>` + rows.map((r, i) => `<tr class="${r.orig ? 'orig' : ''}">
+        <th><button type="button" data-userow="${i}" title="Usa questa riga come palette">${r.label}</button></th>` +
+      r.hexes.map(h => `<td><button type="button" data-copy="${h}" title="Copia ${h}" style="background:${h};color:${fg(parseHex(h))}">${h.slice(1)}</button></td>`).join('') + '</tr>').join('') + '</tbody></table>';
+  }
+
+  $('varTabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-vtab]'); if (!b) return;
+    tab = b.dataset.vtab; try { localStorage.setItem(KEY, tab); } catch (e) {}
+    render();
+  });
+  $('varBody').addEventListener('click', e => {
+    const u = e.target.closest('[data-userow]'); if (!u || !window.PaletteGen) return;
+    const r = window._variationRows[+u.dataset.userow]; if (r.orig) return;
+    window.PaletteGen.set(r.hexes); window.showToast && window.showToast('Palette aggiornata: ' + r.label);
+  });
+  document.addEventListener('palettechange', render);
+  render();
+})();
+</script>
+<script>
+/* ---------- Contrast checker (WCAG 2.x) ---------- */
+(function () {
+  const { parseHex, rgbToOklch, oklchToRgb, rgbToHex, contrast } = window.OKLCH;
+  const $ = id => document.getElementById(id);
+  const KEY = 'oklch-contrast-checker-v1';
+  let st = { fg: '#6B7280', bg: '#FFFFFF' };
+  try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  if (window.ShareState && window.ShareState.get('c')) Object.assign(st, window.ShareState.get('c'));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} window.ShareState && window.ShareState.write('c', st); };
+  const LBL = { fg: 'Testo', bg: 'Sfondo' };
+  const base = { fg: null, bg: null };   // tinta/croma di riferimento per il cursore L (non si perdono scurendo fino al nero)
+
+  document.querySelectorAll('.ccfield').forEach(f => {
+    const k = f.dataset.cc;
+    f.innerHTML = `<div class="top2"><label for="cc-${k}">${LBL[k]}</label>
+        <input type="color" id="cc-${k}-pick" aria-label="Selettore ${LBL[k]}">
+        <input type="text" id="cc-${k}" class="hexin" maxlength="7" spellcheck="false" autocomplete="off"></div>
+      <div class="slider"><label for="cc-${k}-l"><span>Luminosità (L)</span><output id="cc-${k}-lo"></output></label>
+        <input type="range" id="cc-${k}-l" min="0" max="100" step="0.1"><div class="lrange" id="cc-${k}-lr"></div></div>
+      <div class="top2" style="margin-top:8px"><span class="hint" style="margin:0 auto 0 0">Più vicino che passa:</span>
+        <button type="button" class="fix" data-fix="${k}" data-min="4.5">AA</button>
+        <button type="button" class="fix" data-fix="${k}" data-min="7">AAA</button>
+        <button type="button" class="fix" data-fix="${k}" data-min="3" title="Testo grande e componenti UI">AA grande</button></div>`;
+  });
+
+  const other = k => k === 'fg' ? 'bg' : 'fg';
+  const ratio = () => contrast(parseHex(st.fg), parseHex(st.bg));
+  const setBase = k => { const o = rgbToOklch(parseHex(st[k])); base[k] = { c: o.c, h: o.h }; };
+  const withL = (k, L) => rgbToHex(oklchToRgb(L, base[k].c, base[k].h).rgb);
+
+  // Colore più vicino (in L) che raggiunge il contrasto minimo, mantenendo tinta e croma
+  function nearest(k, min) {
+    const o = rgbToOklch(parseHex(st[k])), against = parseHex(st[other(k)]);
+    let best = null;
+    for (let d = 0; d <= 1; d += 0.0025) {
+      for (const L of [o.l - d, o.l + d]) {
+        if (L < 0 || L > 1) continue;
+        const h = rgbToHex(oklchToRgb(L, base[k].c, base[k].h).rgb);
+        if (contrast(parseHex(h), against) >= min) { best = h; break; }
+      }
+      if (best) break;
+    }
+    return best;
+  }
+
+  const pass = (ok, lvl) => `<span class="badge ${ok ? (lvl === 'AAA' ? 'b-aaa' : 'b-aa') : 'b-no'}">${ok ? 'Passa' : 'Non passa'}</span>`;
+  function render(from) {
+    ['fg', 'bg'].forEach(k => {
+      const rgb = parseHex(st[k]), o = rgbToOklch(rgb);
+      if (from !== k + 'text') $('cc-' + k).value = st[k];
+      $('cc-' + k + '-pick').value = st[k].toLowerCase();
+      if (from !== k + 'l') $('cc-' + k + '-l').value = (o.l * 100).toFixed(1);
+      $('cc-' + k + '-lo').textContent = (parseFloat($('cc-' + k + '-l').value)).toFixed(1) + '%';
+      // barra sotto il cursore: esito del contrasto lungo tutta la L (verde AAA, azzurro AA, giallo solo testo grande, rosso no)
+      const against = parseHex(st[other(k)]), stops = [], N = 100;
+      const col = r => r >= 7 ? '#22c55e' : r >= 4.5 ? '#38bdf8' : r >= 3 ? '#fbbf24' : '#ef4444';
+      for (let i = 0; i < N; i++) { const c = col(contrast(parseHex(withL(k, (i + 0.5) / N)), against)); stops.push(`${c} ${i}% ${i + 1}%`); }
+      $('cc-' + k + '-lr').style.background = `linear-gradient(90deg, ${stops.join(', ')})`;
+      $('cc-' + k + '-lr').title = 'Verde: AAA · azzurro: AA · giallo: solo testo grande · rosso: non passa';
+    });
+    const r = ratio();
+    $('ccRatio').textContent = (Math.floor(r * 100) / 100).toFixed(2);
+    $('ccGrid').innerHTML = `<span class="h"></span><span class="h">AA</span><span class="h">AAA</span>
+      <span>Testo normale</span>${pass(r >= 4.5, 'AA')}${pass(r >= 7, 'AAA')}
+      <span>Testo grande</span>${pass(r >= 3, 'AA')}${pass(r >= 4.5, 'AAA')}
+      <span>Componenti UI e grafica</span>${pass(r >= 3, 'AA')}<span class="h">—</span>`;
+    const pv = $('ccPrev'); pv.style.background = st.bg; pv.style.color = st.fg;
+    save();
+  }
+
+  ['fg', 'bg'].forEach(k => {
+    setBase(k);
+    $('cc-' + k).addEventListener('input', e => { const p = parseHex(e.target.value); e.target.classList.toggle('invalid', !p); if (p) { st[k] = rgbToHex(p); setBase(k); render(k + 'text'); } });
+    $('cc-' + k).addEventListener('blur', e => { e.target.value = st[k]; e.target.classList.remove('invalid'); });
+    $('cc-' + k + '-pick').addEventListener('input', e => { st[k] = e.target.value.toUpperCase(); setBase(k); render(); });
+    $('cc-' + k + '-l').addEventListener('input', e => { st[k] = withL(k, parseFloat(e.target.value) / 100); render(k + 'l'); });
+  });
+  $('ccGen').addEventListener('click', e => {
+    const b = e.target.closest('[data-fix]'); if (!b) return;
+    const k = b.dataset.fix, h = nearest(k, parseFloat(b.dataset.min));
+    if (!h) { window.showToast && window.showToast('Nessun colore con questa tinta raggiunge ' + b.dataset.min + ':1'); return; }
+    st[k] = h; render();
+    window.showToast && window.showToast(`${LBL[k]}: ${h} (${contrast(parseHex(st.fg), parseHex(st.bg)).toFixed(2)}:1)`);
+  });
+  $('ccSwap').addEventListener('click', () => { [st.fg, st.bg] = [st.bg, st.fg]; setBase('fg'); setBase('bg'); render(); });
+  render();
+})();
+</script>
+<script>
+/* ---------- Selettore colore personalizzato ----------
+   Sostituisce il selettore nativo di sistema su tutti gli <input type="color"> della pagina:
+   aggiorna il valore dell'input e lancia "input" mentre trascini e "change" alla chiusura, quindi il resto della pagina non cambia. */
+(function () {
+  const { parseHex, rgbToHex, rgbToOklch, oklchToRgb } = window.OKLCH;
+  const MODE_KEY = 'oklch-picker-mode';
+  let mode = 'picker';
+  try { const m = localStorage.getItem(MODE_KEY); if (['picker', 'oklch', 'rgb'].includes(m)) mode = m; } catch (e) {}
+  const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>';
+  const ICON_DROP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 7 3 3M5 19l1.5-.5L17 8a2.1 2.1 0 0 0-3-3L3.5 15.5 3 17Z"/><path d="m19 5-1.5 1.5"/></svg>';
+
+  const pop = document.createElement('div');
+  pop.className = 'cpop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Selettore colore');
+  pop.innerHTML = `<div class="pm-picker"><div class="sv"><div class="thumb"></div></div><div class="hue"><div class="thumb"></div></div></div>
+    <div class="chans pm-sliders" hidden></div>
+    <div class="hexrow"><input type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"><span class="prev"></span></div>
+    <div class="foot">
+      <select aria-label="Modalità"><option value="picker">Picker</option><option value="oklch">OKLCH</option><option value="rgb">RGB</option></select>
+      <span class="sp"></span>
+      ${'EyeDropper' in window ? `<button type="button" class="drop" title="Preleva un colore dallo schermo">${ICON_DROP}</button>` : ''}
+      <button type="button" class="cp" title="Copia HEX">${ICON_COPY}</button>
+    </div>`;
+  document.body.appendChild(pop);
+  const q = sel => pop.querySelector(sel);
+  const sv = q('.sv'), svT = q('.sv .thumb'), hue = q('.hue'), hueT = q('.hue .thumb'), hexIn = q('.hexrow input'), prev = q('.prev'), sel = q('select'), chans = q('.pm-sliders');
+
+  let target = null, startValue = null, hsv = { h: 0, s: 0, v: 0 };
+
+  function hsvToRgb({ h, s, v }) {
+    const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+    return { r: f(5), g: f(3), b: f(1) };
+  }
+  function rgbToHsv({ r, g, b }) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let h = 0;
+    if (d) { if (max === r) h = ((g - b) / d) % 6; else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    return { h, s: max ? d / max : 0, v: max };
+  }
+  const hex = () => rgbToHex(hsvToRgb(hsv));
+
+  // Cursori OKLCH / RGB
+  const CH = {
+    oklch: [['L', 0, 100, 0.1, '%'], ['C', 0, 0.37, 0.001, ''], ['H', 0, 360, 0.5, '°']],
+    rgb: [['R', 0, 255, 1, ''], ['G', 0, 255, 1, ''], ['B', 0, 255, 1, '']]
+  };
+  function channelValues() {
+    const rgb = hsvToRgb(hsv);
+    if (mode === 'rgb') return [rgb.r * 255, rgb.g * 255, rgb.b * 255].map(Math.round);
+    const o = rgbToOklch(rgb); return [o.l * 100, o.c, o.c < 1e-4 ? (chans._h || 0) : o.h];
+  }
+  function buildChans() {
+    chans.innerHTML = CH[mode].map(([n, mi, ma, st]) => `<div class="chan"><label><span>${n}</span><output></output></label><input type="range" data-ch="${n}" min="${mi}" max="${ma}" step="${st}"></div>`).join('');
+  }
+  function fromChans() {
+    const v = [...chans.querySelectorAll('input')].map(i => parseFloat(i.value));
+    let rgb;
+    if (mode === 'rgb') rgb = { r: v[0] / 255, g: v[1] / 255, b: v[2] / 255 };
+    else { chans._h = v[2]; rgb = oklchToRgb(v[0] / 100, v[1], v[2]).rgb; }
+    const h = hsv.h; hsv = rgbToHsv(rgb); if (hsv.s === 0) hsv.h = h;
+    sync(true); emit();
+  }
+
+  function sync(skipChans) {
+    const rgb = hsvToRgb(hsv), h = rgbToHex(rgb);
+    sv.style.backgroundColor = rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1 }));
+    svT.style.left = (hsv.s * 100) + '%'; svT.style.top = ((1 - hsv.v) * 100) + '%'; svT.style.background = h;
+    hueT.style.left = (hsv.h / 360 * 100) + '%'; hueT.style.background = rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1 }));
+    prev.style.background = h;
+    if (document.activeElement !== hexIn) hexIn.value = h;
+    q('.pm-picker').hidden = mode !== 'picker'; chans.hidden = mode === 'picker';
+    if (mode !== 'picker') {
+      const vals = channelValues(), inputs = chans.querySelectorAll('input'), outs = chans.querySelectorAll('output');
+      CH[mode].forEach(([n, , , , u], i) => {
+        if (!skipChans) inputs[i].value = vals[i];
+        const val = parseFloat(inputs[i].value);
+        outs[i].textContent = (n === 'C' ? val.toFixed(3) : n === 'L' ? val.toFixed(1) : Math.round(val)) + u;
+      });
+    }
+  }
+  function emit() {
+    if (!target) return;
+    target.value = hex().toLowerCase();
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function drag(el, fn) {
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); el.setPointerCapture(e.pointerId);
+      const move = ev => { const r = el.getBoundingClientRect(); fn(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))); sync(); emit(); };
+      move(e);
+      el.onpointermove = move;
+      el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; };
+    });
+  }
+  drag(sv, (x, y) => { hsv.s = x; hsv.v = 1 - y; });
+  drag(hue, x => { hsv.h = Math.min(359.9, x * 360); });
+  chans.addEventListener('input', fromChans);
+  hexIn.addEventListener('input', () => { const p = parseHex(hexIn.value); if (p) { const h = hsv.h; hsv = rgbToHsv(p); if (hsv.s === 0) hsv.h = h; sync(); emit(); } });
+  hexIn.addEventListener('keydown', e => { if (e.key === 'Enter') close(true); });
+  sel.addEventListener('change', () => { mode = sel.value; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} if (mode !== 'picker') buildChans(); sync(); });
+  q('.cp').addEventListener('click', async () => { if (window.copyText) await window.copyText(hex()); window.showToast && window.showToast('Copiato ' + hex()); });
+  const dropBtn = q('.drop');
+  if (dropBtn) dropBtn.addEventListener('click', async () => {
+    try { const r = await new window.EyeDropper().open(); const p = parseHex(r.sRGBHex); if (p) { hsv = rgbToHsv(p); sync(); emit(); } } catch (e) {}
+  });
+
+  function place(anchor) {
+    const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, m = 8;
+    let x = r.left, y = r.bottom + 6;
+    if (x + w > innerWidth - m) x = innerWidth - w - m;
+    if (y + h > innerHeight - m) y = Math.max(m, r.top - h - 6);
+    pop.style.left = Math.max(m, x) + 'px'; pop.style.top = y + 'px';
+  }
+  function open(input) {
+    if (target === input) return close(true);
+    if (target) close(true);
+    target = input; startValue = input.value;
+    const p = parseHex(input.value) || { r: 0, g: 0, b: 0 }; hsv = rgbToHsv(p);
+    sel.value = mode; if (mode !== 'picker') buildChans();
+    pop.hidden = false; sync();
+    place(input);
+  }
+  function close(commit) {
+    if (!target) return;
+    const t = target; target = null; pop.hidden = true;
+    if (!commit) { t.value = startValue; t.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    if (t.value !== startValue && t.isConnected) t.dispatchEvent(new Event('change', { bubbles: true }));
+    else if (t.value !== startValue && t.dataset.edit !== undefined) {   // l'input è stato ridisegnato: ritrova quello nuovo
+      const n = document.querySelector(`[data-edit="${t.dataset.edit}"]`); if (n) { n.value = t.value; n.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+  }
+  window.ColorPopover = { open, close };
+
+  // intercetta tutti i selettori nativi
+  document.addEventListener('click', e => {
+    const inp = e.target.closest && e.target.closest('input[type=color]');
+    if (!inp || pop.contains(inp)) return;
+    e.preventDefault(); open(inp);
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && target) { close(false); return; }
+    const inp = e.target.matches && e.target.matches('input[type=color]') ? e.target : null;
+    if (inp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(inp); }
+  }, true);
+  document.addEventListener('pointerdown', e => {
+    if (!target || pop.contains(e.target) || e.target === target) return;
+    close(true);
+  }, true);
+  addEventListener('resize', () => target && place(target));
+  addEventListener('scroll', () => target && (target.isConnected ? place(target) : close(true)), true);
+})();
+</script>
+<script>
+/* ---------- Ancore di navigazione ----------
+   Scorrono alla sezione senza toccare l'hash dell'indirizzo (che contiene lo stato del link condivisibile). */
+(function () {
+  const links = [...document.querySelectorAll('[data-goto]')];
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-goto]'); if (!a) return;
+    e.preventDefault();
+    if (a.dataset.goto === 'top') { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const el = document.getElementById(a.dataset.goto); if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  // evidenzia la sezione visibile
+  const secs = links.filter(a => a.dataset.goto !== 'top').map(a => [a, document.getElementById(a.dataset.goto)]).filter(x => x[1]);
+  function spy() {
+    let cur = null;
+    secs.forEach(([a, el]) => { if (el.getBoundingClientRect().top < 140) cur = a; });
+    secs.forEach(([a]) => a.classList.toggle('on', a === cur));
+    if (cur) { const nav = cur.parentElement, r = cur.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (r.left < nr.left || r.right > nr.right) nav.scrollLeft += r.left - nr.left - 16; }
+  }
+  addEventListener('scroll', spy, { passive: true }); spy();
+})();
+</script>
+<script>
+/* ---------- Tema dell'interfaccia ---------- */
+(function () {
+  const root = document.documentElement, KEY = 'oklch-ui-theme';
+  const sync = () => document.querySelectorAll('[data-uitheme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.uitheme === (root.dataset.theme || 'auto'))));
+  document.getElementById('uiTheme').addEventListener('click', e => {
+    const b = e.target.closest('[data-uitheme]'); if (!b) return;
+    const t = b.dataset.uitheme;
+    if (t === 'auto') delete root.dataset.theme; else root.dataset.theme = t;
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    sync();
+  });
+  sync();
+})();
+</script>
+<script>
+/* ---------- App installabile (PWA) ----------
+   Attiva solo se la pagina è servita via http(s) insieme a manifest.webmanifest e sw.js (cartella "app").
+   Aperta da file:// non fa nulla e la pagina resta pienamente utilizzabile offline. */
+(function () {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest';
+  document.head.appendChild(link);
+  const icon = document.createElement('link'); icon.rel = 'apple-touch-icon'; icon.href = 'icon-192.png';
+  document.head.appendChild(icon);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let deferred = null;
+  const btn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });
+  btn.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; btn.hidden = true; });
+  window.addEventListener('appinstalled', () => { btn.hidden = true; });
+})();
+</script>
+<script>
+/* ============================================================
+   Strumenti grafici: estrazione da immagine, conversioni, mockup, gradienti, libreria palette, token semantici
+   Usano la palette del palette generator (window.PaletteGen) e la scala (window.currentModel).
+   ============================================================ */
+(function () {
+  const { parseHex, rgbToOklch, oklchToRgb, rgbToHex, contrast, textOn } = window.OKLCH;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const toast = m => window.showToast && window.showToast(m);
+  const pal = () => (window.PaletteGen ? window.PaletteGen.colors() : []);
+  const toLin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  const toSrgb = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  const cl = v => Math.min(1, Math.max(0, v));
+  const lab = hex => { const o = rgbToOklch(parseHex(hex)); return [o.l, o.c * Math.cos(o.h * Math.PI / 180), o.c * Math.sin(o.h * Math.PI / 180)]; };
+  const labToHex = ([L, a, b]) => { const c = Math.hypot(a, b); return rgbToHex(oklchToRgb(cl(L), c, (Math.atan2(b, a) * 180 / Math.PI + 360) % 360).rgb); };
+  function download(data, name, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: type || 'text/plain' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const fileSafe = s => String(s || 'palette').trim().replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '') || 'palette';
+
+  /* ---------- 1. Estrai colori da un'immagine (k-means in OKLab) ---------- */
+  (function () {
+    const cv = $('imgCanvas'), drop = $('imgDrop'), file = $('imgFile');
+    let samples = null, result = [];
+
+    function load(f) {
+      if (!f || !/^image\//.test(f.type)) { toast('Il file non è un\'immagine'); return; }
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        const max = 900, s = Math.min(1, max / Math.max(img.width, img.height));
+        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        const ctx = cv.getContext('2d', { willReadFrequently: true });
+        ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        cv.hidden = false; $('imgHint').hidden = true;
+        // campioni ridotti per il clustering
+        const step = Math.max(1, Math.round(Math.sqrt(cv.width * cv.height / 12000)));
+        const d = ctx.getImageData(0, 0, cv.width, cv.height).data; samples = [];
+        for (let y = 0; y < cv.height; y += step) for (let x = 0; x < cv.width; x += step) {
+          const i = (y * cv.width + x) * 4; if (d[i + 3] < 128) continue;
+          samples.push(lab(rgbToHex({ r: d[i] / 255, g: d[i + 1] / 255, b: d[i + 2] / 255 })));
+        }
+        URL.revokeObjectURL(url); extract();
+      };
+      img.src = url;
+    }
+
+    function kmeans(pts, k) {
+      if (pts.length <= k) return pts.map(p => ({ c: p, n: 1 }));
+      // inizializzazione k-means++ deterministica (punto più lontano)
+      const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+      const mean = [0, 1, 2].map(j => pts.reduce((s, p) => s + p[j], 0) / pts.length);
+      let cs = [pts.reduce((best, p) => d2(p, mean) < d2(best, mean) ? p : best, pts[0])];
+      while (cs.length < k) {
+        let far = pts[0], fd = -1;
+        for (const p of pts) { const m = Math.min(...cs.map(c => d2(p, c))); if (m > fd) { fd = m; far = p; } }
+        cs.push(far);
+      }
+      let assign = new Array(pts.length).fill(0);
+      for (let it = 0; it < 12; it++) {
+        pts.forEach((p, i) => { let bi = 0, bd = Infinity; cs.forEach((c, j) => { const dd = d2(p, c); if (dd < bd) { bd = dd; bi = j; } }); assign[i] = bi; });
+        cs = cs.map((c, j) => { const m = pts.filter((_, i) => assign[i] === j); return m.length ? [0, 1, 2].map(t => m.reduce((s, p) => s + p[t], 0) / m.length) : c; });
+      }
+      return cs.map((c, j) => ({ c, n: assign.filter(a => a === j).length })).filter(x => x.n > 0);
+    }
+
+    function extract() {
+      if (!samples || !samples.length) return;
+      const k = Math.max(2, Math.min(10, parseInt($('imgCount').value, 10) || 5));
+      const cl2 = kmeans(samples, k).sort((a, b) => b.c[0] - a.c[0]);
+      result = cl2.map(x => labToHex(x.c));
+      const tot = cl2.reduce((s, x) => s + x.n, 0);
+      $('imgSwatches').innerHTML = cl2.map((x, i) => { const h = result[i], rgb = parseHex(h);
+        return `<div class="sw"><button type="button" class="col" data-copy="${h}" style="background:${h};color:${textOn(rgb)}" title="Copia ${h}"><small>${Math.round(x.n / tot * 100)}%</small><b>${h}</b></button></div>`; }).join('');
+      $('imgUse').disabled = false;
+      $('imgInfo').textContent = `${result.length} colori · ${samples.length} pixel analizzati · doppio clic sull'immagine per cambiarla`;
+    }
+
+    drop.addEventListener('click', e => { if (cv.hidden) return; e.preventDefault(); });   // con immagine caricata il clic preleva il colore
+    cv.addEventListener('click', async e => {
+      const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * cv.width), y = Math.floor((e.clientY - r.top) / r.height * cv.height);
+      const d = cv.getContext('2d').getImageData(x, y, 1, 1).data, h = rgbToHex({ r: d[0] / 255, g: d[1] / 255, b: d[2] / 255 });
+      if (window.copyText) await window.copyText(h); toast('Copiato ' + h);
+    });
+    drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+    drop.addEventListener('dblclick', () => file.click());
+    file.addEventListener('change', () => load(file.files[0]));
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => load(e.dataTransfer.files[0]));
+    document.addEventListener('paste', e => {
+      const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
+      if (it) { load(it.getAsFile()); $('imgGen').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    $('imgCount').addEventListener('change', extract);
+    $('imgUse').addEventListener('click', () => { if (result.length && window.PaletteGen) { window.PaletteGen.set(result); toast('Palette aggiornata dall\'immagine'); } });
+  })();
+
+  /* ---------- 2. Conversioni ---------- */
+  function hsl({ r, g, b }) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+    let h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+  }
+  function hsb({ r, g, b }) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let h = 0; if (d) { h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+    return [Math.round(h), Math.round(max ? d / max * 100 : 0), Math.round(max * 100)];
+  }
+  function cmyk({ r, g, b }) {
+    const k = 1 - Math.max(r, g, b); if (k >= 1) return [0, 0, 0, 100];
+    return [(1 - r - k) / (1 - k), (1 - g - k) / (1 - k), (1 - b - k) / (1 - k), k].map(v => Math.round(v * 100));
+  }
+  function renderConv() {
+    const cols = pal();
+    const cell = v => `<td><button type="button" class="copy" data-copy="${esc(v)}" title="Copia">${esc(v)}</button></td>`;
+    $('convTable').innerHTML = `<thead><tr><th></th><th>HEX</th><th>RGB</th><th>HSL</th><th>HSB</th><th>CMYK (indicativo)</th><th>OKLCH</th></tr></thead><tbody>` +
+      cols.map(h => { const rgb = parseHex(h), o = rgbToOklch(rgb), [hh, s, l] = hsl(rgb), [bh, bs, bv] = hsb(rgb), [c, m, y, k] = cmyk(rgb);
+        return `<tr><td><div class="sw1" style="background:${h}"></div></td>${cell(h)}${cell(`rgb(${Math.round(rgb.r * 255)}, ${Math.round(rgb.g * 255)}, ${Math.round(rgb.b * 255)})`)}` +
+          `${cell(`hsl(${hh}, ${s}%, ${l}%)`)}${cell(`${bh}°, ${bs}%, ${bv}%`)}${cell(`C${c} M${m} Y${y} K${k}`)}${cell(window.OKLCH.fmtOklch(o))}</tr>`; }).join('') + '</tbody>';
+  }
+
+  /* ---------- 3. Mockup ---------- */
+  let rot = 0;
+  function roles() {
+    const cols = pal().slice();
+    if (cols.length < 2) return null;
+    const info = cols.map(h => ({ h, o: rgbToOklch(parseHex(h)) }));
+    const byL = info.slice().sort((a, b) => b.o.l - a.o.l);
+    let bg = byL[0], text = byL[byL.length - 1];
+    let rest = info.filter(x => x !== bg && x !== text).sort((a, b) => b.o.c - a.o.c);
+    if (!rest.length) rest = [text];
+    // "Cambia ruoli": ruota primario/accento tra i colori intermedi, e ogni giro alterna sfondo chiaro/scuro
+    const r = rot % (rest.length * 2), dark = r >= rest.length;
+    if (dark) [bg, text] = [text, bg];
+    const primary = rest[r % rest.length], accent = rest[(r + 1) % rest.length] || primary, muted = rest[(r + 2) % rest.length] || accent;
+    return { bg: bg.h, text: text.h, primary: primary.h, accent: accent.h, muted: muted.h };
+  }
+  function renderMock() {
+    const R = roles();
+    if (!R) { $('mock').innerHTML = ''; return; }
+    const on = h => textOn(parseHex(h));
+    const mix = (h1, h2, t) => { const a = lab(h1), b = lab(h2); return labToHex(a.map((v, i) => v + (b[i] - v) * t)); };
+    const surface = mix(R.bg, R.text, 0.06), border = mix(R.bg, R.text, 0.18), mutedText = mix(R.text, R.bg, 0.35);
+    $('mockRoles').innerHTML = ['bg', 'text', 'primary', 'accent'].map(k => `${{ bg: 'sfondo', text: 'testo', primary: 'primario', accent: 'accento' }[k]} <code>${R[k]}</code>`).join(' · ');
+    $('mock').innerHTML = `
+      <div class="mk-app" style="background:${R.bg};color:${R.text}">
+        <div class="mk-nav" style="background:${R.text};color:${R.bg}"><span>Studio</span><span>Progetti</span><span>Servizi</span><span>Contatti</span></div>
+        <div class="mk-hero" style="background:${R.primary};color:${on(R.primary)}">
+          <h3>Un titolo che si fa notare</h3>
+          <p>Testo di presentazione sopra il colore primario, per verificare leggibilità e carattere della palette.</p>
+          <span class="mk-btn" style="background:${R.accent};color:${on(R.accent)}">Inizia ora</span>
+          <span class="mk-btn" style="border-color:${on(R.primary)};color:${on(R.primary)}">Scopri di più</span>
+        </div>
+        <div class="mk-body">
+          <div class="mk-card" style="background:${surface};border-color:${border}">
+            <span class="mk-tag" style="background:${R.accent};color:${on(R.accent)}">Novità</span>
+            <h4 style="margin-top:8px">Card prodotto</h4><p style="color:${mutedText}">Descrizione breve con testo secondario.</p>
+            <span class="mk-btn" style="background:${R.primary};color:${on(R.primary)};padding:6px 12px;font-size:13px">Acquista</span>
+          </div>
+          <div class="mk-card" style="background:${R.muted};color:${on(R.muted)};border-color:${R.muted}">
+            <h4>Card in evidenza</h4><p>Colore pieno con testo in bianco o nero, scelto in automatico.</p>
+            <span class="mk-tag" style="background:${on(R.muted)};color:${R.muted}">Etichetta</span>
+          </div>
+          <div class="mk-alert" style="background:${mix(R.bg, R.accent, 0.15)};border-color:${R.accent}">Avviso: questo è un messaggio informativo con il colore d'accento.</div>
+        </div>
+      </div>
+      <div class="mk-poster" style="background:${R.primary};color:${on(R.primary)}">
+        <div class="shape" style="background:${R.accent};width:220px;height:220px;right:-60px;top:-50px"></div>
+        <div class="shape" style="background:${R.bg};width:120px;height:120px;left:24px;top:60px"></div>
+        <div class="shape" style="background:${R.muted};width:80px;height:80px;right:60px;top:170px"></div>
+        <h3>Festival<br>del colore</h3><p>12 — 14 maggio · Ingresso libero</p>
+      </div>`;
+  }
+  $('mockShuffle').addEventListener('click', () => { rot++; renderMock(); });
+
+  /* ---------- 4. Gradienti ---------- */
+  const GKEY = 'oklch-gradient-v1';
+  let G = { type: 'linear', space: 'oklab', angle: 90, off: [], reverse: false };
+  try { Object.assign(G, JSON.parse(localStorage.getItem(GKEY) || '{}')); } catch (e) {}
+  const gsave = () => { try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {} };
+  function gradStops() {
+    let cols = pal().filter(h => !G.off.includes(h));
+    if (G.reverse) cols = cols.slice().reverse();
+    return cols;
+  }
+  // campiona la sfumatura nello spazio scelto (per l'SVG e per i browser senza "in oklab")
+  function sample(cols, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1) * (cols.length - 1), j = Math.min(cols.length - 2, Math.floor(t)), f = t - j;
+      if (G.space === 'srgb') { const a = parseHex(cols[j]), b = parseHex(cols[j + 1]); out.push(rgbToHex({ r: a.r + (b.r - a.r) * f, g: a.g + (b.g - a.g) * f, b: a.b + (b.b - a.b) * f })); }
+      else if (G.space === 'oklch') {
+        const a = rgbToOklch(parseHex(cols[j])), b = rgbToOklch(parseHex(cols[j + 1]));
+        let dh = b.h - a.h; if (dh > 180) dh -= 360; if (dh < -180) dh += 360;
+        const ha = a.c < 0.01 ? b.h : a.h, hb = b.c < 0.01 ? a.h : b.h; let dh2 = hb - ha; if (dh2 > 180) dh2 -= 360; if (dh2 < -180) dh2 += 360;
+        out.push(rgbToHex(oklchToRgb(a.l + (b.l - a.l) * f, a.c + (b.c - a.c) * f, (ha + dh2 * f + 360) % 360).rgb));
+      } else { const a = lab(cols[j]), b = lab(cols[j + 1]); out.push(labToHex(a.map((v, k) => v + (b[k] - v) * f))); }
+    }
+    return out;
+  }
+  function cssFor(cols) {
+    const sp = G.space === 'srgb' ? '' : `in ${G.space}${G.space === 'oklch' ? ' shorter hue' : ''}`;
+    const head = G.type === 'linear' ? `${G.angle}deg` : G.type === 'radial' ? 'circle at center' : `from ${G.angle}deg at 50% 50%`;
+    const fn = G.type === 'linear' ? 'linear-gradient' : G.type === 'radial' ? 'radial-gradient' : 'conic-gradient';
+    const list = G.type === 'conic' ? cols.concat(cols[0]) : cols;
+    const modern = `${fn}(${[head + (sp ? ' ' + sp : '')].concat(list).join(', ')})`;
+    const fbStops = G.space === 'srgb' ? list : sample(list, Math.max(8, list.length * 6));
+    const fallback = `${fn}(${[head].concat(fbStops).join(', ')})`;
+    return { modern, fallback };
+  }
+  function renderGrad() {
+    const all = pal();
+    $('grType').value = G.type; $('grSpace').value = G.space; $('grAngle').value = G.angle; $('grAngleOut').textContent = G.angle + '°';
+    $('grAngle').disabled = G.type === 'radial';
+    $('grStops').innerHTML = all.map(h => `<label><input type="checkbox" data-gstop="${h}" ${G.off.includes(h) ? '' : 'checked'}><span style="background:${h}"></span>${h.slice(1)}</label>`).join('');
+    const cols = gradStops();
+    if (cols.length < 2) { $('grPrev').style.background = cols[0] || 'none'; $('grCode').textContent = 'Servono almeno 2 colori'; return; }
+    const { modern, fallback } = cssFor(cols);
+    const p = $('grPrev'); p.style.background = fallback; p.style.background = modern;   // se il browser non supporta "in oklab" resta il fallback
+    $('grCode').textContent = 'background: ' + modern + ';';
+    gsave();
+  }
+  function gradSvg() {
+    const cols = gradStops(); if (cols.length < 2) return;
+    const stops = (G.space === 'srgb' ? cols : sample(cols, Math.max(8, cols.length * 8)));
+    const st = stops.map((h, i) => `    <stop offset="${(i / (stops.length - 1) * 100).toFixed(2)}%" stop-color="${h}"/>`).join('\n');
+    const W = 1200, H = 600;
+    let def;
+    if (G.type === 'radial') def = `  <radialGradient id="g" cx="50%" cy="50%" r="70%">\n${st}\n  </radialGradient>`;
+    else {   // il conico non esiste in SVG: viene esportato come lineare con lo stesso angolo
+      const a = (G.angle - 90) * Math.PI / 180, x = Math.cos(a) / 2, y = Math.sin(a) / 2;
+      def = `  <linearGradient id="g" x1="${(0.5 - x).toFixed(4)}" y1="${(0.5 - y).toFixed(4)}" x2="${(0.5 + x).toFixed(4)}" y2="${(0.5 + y).toFixed(4)}">\n${st}\n  </linearGradient>`;
+    }
+    download(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n<defs>\n${def}\n</defs>\n<rect width="${W}" height="${H}" fill="url(#g)"/>\n</svg>`, 'gradient.svg', 'image/svg+xml');
+    toast(G.type === 'conic' ? 'SVG scaricato (il conico è esportato come lineare)' : 'File scaricato');
+  }
+  $('grType').addEventListener('change', e => { G.type = e.target.value; renderGrad(); });
+  $('grSpace').addEventListener('change', e => { G.space = e.target.value; renderGrad(); });
+  $('grAngle').addEventListener('input', e => { G.angle = +e.target.value; renderGrad(); });
+  $('grReverse').addEventListener('click', () => { G.reverse = !G.reverse; renderGrad(); });
+  $('grStops').addEventListener('change', e => { const h = e.target.dataset.gstop; if (!h) return; G.off = e.target.checked ? G.off.filter(x => x !== h) : G.off.concat(h); renderGrad(); });
+  $('grCopy').addEventListener('click', async () => { const cols = gradStops(); if (cols.length < 2) return; const { modern, fallback } = cssFor(cols);
+    await window.copyText(`background: ${fallback};\nbackground: ${modern};`); toast('Copiato negli appunti'); });
+  $('grSvg').addEventListener('click', gradSvg);
+
+  /* ---------- 5. Palette salvate (libreria nel browser, export ASE e PNG) ---------- */
+  const LKEY = 'oklch-saved-palettes-v1';
+  let lib = [];
+  try { lib = JSON.parse(localStorage.getItem(LKEY) || '[]'); if (!Array.isArray(lib)) lib = []; } catch (e) { lib = []; }
+  const lsave = () => { try { localStorage.setItem(LKEY, JSON.stringify(lib)); } catch (e) { toast('Spazio del browser esaurito: fai un backup JSON'); } };
+  let confirmDel = null;
+
+  // Adobe Swatch Exchange: gruppi per palette, colori RGB
+  function ase(groups) {
+    const parts = [];
+    const u16 = v => { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v); return b; };
+    const u32 = v => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v); return b; };
+    const f32 = v => { const b = new Uint8Array(4); new DataView(b.buffer).setFloat32(0, v); return b; };
+    const name = s => { const str = String(s).slice(0, 120) + '\0', b = new Uint8Array(2 + str.length * 2), dv = new DataView(b.buffer); dv.setUint16(0, str.length); for (let i = 0; i < str.length; i++) dv.setUint16(2 + i * 2, str.charCodeAt(i)); return b; };
+    const block = (type, body) => { const len = body.reduce((s, b) => s + b.length, 0); parts.push(u16(type), u32(len), ...body); };
+    let count = 0;
+    groups.forEach(g => {
+      block(0xC001, [name(g.name)]); count++;
+      g.colors.forEach((h, i) => { const c = parseHex(h); block(0x0001, [name(h.slice(1)), new TextEncoder().encode('RGB '), f32(c.r), f32(c.g), f32(c.b), u16(2)]); count++; });
+      block(0xC002, []); count++;
+    });
+    return new Blob([new TextEncoder().encode('ASEF'), u16(1), u16(0), u32(count), ...parts], { type: 'application/octet-stream' });
+  }
+  function png(p) {
+    const n = p.colors.length, W = 1200, H = 700, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    const cw = W / n;
+    p.colors.forEach((h, i) => {
+      x.fillStyle = h; x.fillRect(i * cw, 0, Math.ceil(cw), 560);
+      x.fillStyle = textOn(parseHex(h)); x.font = '600 30px ui-monospace, Menlo, monospace'; x.fillText(h.slice(1), i * cw + 24, 520);
+      const o = rgbToOklch(parseHex(h)); x.fillStyle = '#6b6b76'; x.font = '18px ui-monospace, Menlo, monospace';
+      x.fillText(`L ${(o.l * 100).toFixed(0)} C ${o.c.toFixed(2)} H ${o.h.toFixed(0)}`, i * cw + 24, 600);
+    });
+    x.fillStyle = '#18181b'; x.font = '600 28px -apple-system, Segoe UI, Helvetica, Arial, sans-serif';
+    x.fillText(p.name + (p.project ? '  ·  ' + p.project : ''), 24, 665);
+    c.toBlob(b => download(b, fileSafe(p.name) + '.png'));
+  }
+  function renderLib() {
+    const projects = [...new Set(lib.map(p => p.project || ''))];
+    $('libProjects').innerHTML = projects.filter(Boolean).map(p => `<option value="${esc(p)}">`).join('');
+    if (!lib.length) { $('libList').innerHTML = '<p class="libempty">Nessuna palette salvata.</p>'; return; }
+    $('libList').innerHTML = projects.sort((a, b) => a.localeCompare(b)).map(pr => `<div class="libgroup"><h3>${esc(pr || 'Senza progetto')}</h3>` +
+      lib.filter(p => (p.project || '') === pr).map(p => `<div class="librow">
+        <div class="nm" title="${esc(p.name)}">${esc(p.name)}<small>${new Date(p.date).toLocaleDateString()} · ${p.colors.length} colori</small></div>
+        <div class="strip">${p.colors.map(h => `<div style="background:${h}" title="${h}"></div>`).join('')}</div>
+        <div class="acts">
+          <button type="button" data-lib="load" data-id="${p.id}">Carica</button>
+          <button type="button" data-lib="png" data-id="${p.id}">PNG</button>
+          <button type="button" data-lib="ase" data-id="${p.id}">ASE</button>
+          <button type="button" data-lib="del" data-id="${p.id}" class="danger">${confirmDel === p.id ? 'Conferma' : 'Elimina'}</button>
+        </div></div>`).join('') + '</div>').join('');
+  }
+  $('libSave').addEventListener('click', () => {
+    const cols = pal(); if (!cols.length) return;
+    const name = $('libName').value.trim() || 'Palette ' + (lib.length + 1), project = $('libProject').value.trim();
+    lib.unshift({ id: Date.now().toString(36), name, project, colors: cols, date: Date.now() });
+    lsave(); renderLib(); $('libName').value = ''; toast(`Salvata "${name}"`);
+  });
+  $('libList').addEventListener('click', e => {
+    const b = e.target.closest('[data-lib]'); if (!b) return;
+    const p = lib.find(x => x.id === b.dataset.id); if (!p) return;
+    const a = b.dataset.lib;
+    if (a === 'load') { window.PaletteGen.set(p.colors); toast(`Caricata "${p.name}"`); document.getElementById('palGen').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (a === 'png') png(p);
+    else if (a === 'ase') download(ase([p]), fileSafe(p.name) + '.ase');
+    else if (a === 'del') {
+      if (confirmDel !== p.id) { confirmDel = p.id; renderLib(); setTimeout(() => { if (confirmDel === p.id) { confirmDel = null; renderLib(); } }, 4000); return; }
+      lib = lib.filter(x => x.id !== p.id); confirmDel = null; lsave(); renderLib(); toast(`Eliminata "${p.name}"`);
+    }
+  });
+  $('libAse').addEventListener('click', () => { if (!lib.length) return; download(ase(lib.map(p => ({ name: (p.project ? p.project + ' - ' : '') + p.name, colors: p.colors }))), 'palette.ase'); });
+  $('libBackup').addEventListener('click', () => download(JSON.stringify({ app: 'scala-oklch', version: 1, palettes: lib }, null, 2), 'palette-backup.json', 'application/json'));
+  $('libImport').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text()), list = Array.isArray(data) ? data : data.palettes;
+      const ok = (list || []).filter(p => p && Array.isArray(p.colors) && p.colors.every(h => parseHex(h)))
+        .map(p => ({ id: String(p.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(p.name || 'Palette'), project: String(p.project || ''), colors: p.colors.map(h => rgbToHex(parseHex(h))), date: p.date || Date.now() }));
+      const ids = new Set(lib.map(p => p.id)); const added = ok.filter(p => !ids.has(p.id));
+      lib = added.concat(lib); lsave(); renderLib(); toast(`Importate ${added.length} palette`);
+    } catch (err) { toast('File JSON non valido'); }
+    e.target.value = '';
+  });
+
+  /* ---------- 6. Token semantici (dalla scala) ---------- */
+  function semantic(mode) {
+    const M = window.currentModel; if (!M) return null;
+    const grey = M.grey[mode], n = grey.length;
+    const W = { hex: '#FFFFFF', rgb: { r: 1, g: 1, b: 1 }, name: 'white' }, K = { hex: '#000000', rgb: { r: 0, g: 0, b: 0 }, name: 'black' };
+    const surface = mode === 'light' ? W : grey[1];
+    const pick = (x, why) => ({ hex: x.hex, from: x.name, why });
+    const nearestText = (sc, from) => {   // lo step più vicino a "from", verso il contrasto, che passa AA sulla superficie
+      for (let i = from; i < sc.length; i++) if (contrast(sc[i].rgb, surface.rgb) >= 4.5) return sc[i];
+      for (let i = from; i >= 0; i--) if (contrast(sc[i].rgb, surface.rgb) >= 4.5) return sc[i];
+      return sc[sc.length - 1];
+    };
+    const out = [];
+    const neutralText = nearestText(grey, Math.round(n * 0.55));
+    out.push(['surface/default', mode === 'light' ? { hex: W.hex, from: 'white' } : pick(grey[1])],
+      ['surface/subtle', pick(grey[mode === 'light' ? 1 : 2])],
+      ['surface/raised', pick(grey[mode === 'light' ? 2 : 3])],
+      ['border/subtle', pick(grey[Math.round(n * 0.15)])],
+      ['border/strong', pick(grey[Math.round(n * 0.35)])],
+      ['text/default', pick(grey[n - 2])],
+      ['text/muted', pick(neutralText)]);
+    M.colors.forEach(c => {
+      const sc = c[mode], key = c.light.findIndex(x => x.isKey), k = Math.max(0, Math.min(sc.length - 1, key));
+      const bg = sc[k], hover = sc[Math.min(sc.length - 1, k + 1)], press = sc[Math.min(sc.length - 1, k + 2)];
+      const onBg = contrast(bg.rgb, W.rgb) >= contrast(bg.rgb, K.rgb) ? W : K;
+      out.push([`${c.name}/bg`, pick(bg)], [`${c.name}/bg-hover`, pick(hover)], [`${c.name}/bg-pressed`, pick(press)],
+        [`${c.name}/bg-subtle`, pick(sc[1])], [`${c.name}/border`, pick(sc[Math.round(sc.length * 0.25)])],
+        [`${c.name}/text`, pick(nearestText(sc, k))], [`${c.name}/text-on`, { hex: onBg.hex, from: onBg.name }]);
+    });
+    return out;
+  }
+  function renderSem() {
+    const L = semantic('light'), D = window.currentModel && window.currentModel.colors[0].dark ? semantic('dark') : null;
+    if (!L) return;
+    const cell = t => t ? `<td><span class="pair"><span class="c" style="background:${t.hex}"></span><button type="button" class="copy" data-copy="${t.hex}" title="Copia">${t.hex}</button><small>${esc(t.from)}</small></span></td>` : '<td></td>';
+    $('semTable').innerHTML = `<thead><tr><th>Token</th><th>Chiaro</th><th>Scuro</th></tr></thead><tbody>` +
+      L.map(([name, t], i) => `<tr><td class="tok">${esc(name)}</td>${cell(t)}${cell(D && D[i][1])}</tr>`).join('') + '</tbody>';
+  }
+  function semFile(mode) {
+    const list = semantic(mode), out = {};
+    const r4 = v => Math.round(v * 10000) / 10000;
+    list.forEach(([name, t]) => {
+      let o = out; const parts = name.split('/');
+      parts.slice(0, -1).forEach(p => { o = o[p] = o[p] || {}; });
+      const c = parseHex(t.hex);
+      o[parts[parts.length - 1]] = { $type: 'color', $value: { colorSpace: 'srgb', components: [r4(c.r), r4(c.g), r4(c.b)], alpha: 1, hex: t.hex }, $description: '→ ' + t.from };
+    });
+    return JSON.stringify(out, null, 2);
+  }
+  $('semDl').addEventListener('click', () => {
+    download(semFile('light'), 'Semantic.Light.tokens.json', 'application/json');
+    if (window.currentModel.colors[0].dark) setTimeout(() => download(semFile('dark'), 'Semantic.Dark.tokens.json', 'application/json'), 600);
+    toast('Scaricati Semantic.Light.tokens.json e Semantic.Dark.tokens.json');
+  });
+  $('semCss').addEventListener('click', async () => {
+    const v = l => l.map(([n, t]) => `  --${n.replace(/\//g, '-')}: ${t.hex};`).join('\n');
+    await window.copyText(`:root {\n${v(semantic('light'))}\n}\n\n:root[data-theme="dark"] {\n${v(semantic('dark'))}\n}`);
+    toast('Copiato negli appunti');
+  });
+
+  /* aggiornamenti */
+  function onPalette() { renderConv(); renderMock(); renderGrad(); }
+  document.addEventListener('palettechange', onPalette);
+  document.addEventListener('scalechange', renderSem);
+  onPalette(); renderLib(); renderSem();
+})();
+</script>
+<script>
+/* ---------- Lingua dell'interfaccia (It / En) ----------
+   La pagina è scritta in italiano; in inglese i testi vengono tradotti al volo (dizionario + modelli per i testi con valori)
+   anche quando la pagina li ridisegna. La scelta resta salvata nel browser. */
+(function () {
+  const KEY = 'oklch-ui-lang';
+  let lang = 'it';
+  try { if (localStorage.getItem(KEY) === 'en') lang = 'en'; } catch (e) {}
+
+  const D = {
+    // Revisione testi
+    "Stati dal brand": "States from brand",
+    "Genera accent, success, warning ed error in armonia con il primo colore (sovrascrive quelli esistenti, gli altri colori restano)": "Generate accent, success, warning and error in harmony with the first color (overwrites the existing ones, other colors stay)",
+    "Accent, success, warning ed error generati dal brand": "Accent, success, warning and error generated from the brand",
+    "Anteprima scala": "Scale preview",
+    "Esporta": "Export",
+    "Strumenti colore": "Color tools",
+    "Generatore di palette": "Palette generator",
+    "Verifica del contrasto": "Contrast checker",
+    "Copia tutti gli HEX": "Copy all HEX",
+    "Inserisci un HEX: diventa lo step di riferimento di una scala OKLCH. Confronta più colori con il grigio, genera la dark mode, verifica i contrasti WCAG ed esporta per Figma. Funziona anche offline.": "Enter a HEX: it becomes the reference step of an OKLCH scale. Compare several colors with the grey, generate dark mode, check WCAG contrast and export to Figma. Works offline too.",
+    "Con l'opzione attiva tutti i colori usano la luminosità (L) del primo: le scale pesano uguale, ma lo step di riferimento degli altri non coincide più col loro HEX. \"Tinta chiari/scuri\" ruota H (in gradi) verso gli step estremi.": "When on, every color uses the lightness (L) of the first one: the scales carry the same weight, but the other colors' reference step no longer matches their HEX. \"Hue lights/darks\" rotates H (in degrees) towards the end steps.",
+    "Step personalizzati (separati da virgola, sostituiscono i campi sopra)": "Custom steps (comma separated, they override the fields above)",
+    "Grigi personalizzati (HEX in ordine di step; se vuoto usa il grigio di riferimento, da FFFFFF a 000000)": "Custom greys (HEX in step order; when empty the reference grey is used, from FFFFFF to 000000)",
+    "In dark mode ogni step prende il colore dello step speculare (il più chiaro diventa il più scuro), con croma regolabile. I nomi restano uguali, così in Figma diventano il modo \"Dark\" delle stesse variabili.": "In dark mode each step takes the color of its mirrored step (the lightest becomes the darkest), with adjustable chroma. Names stay the same, so in Figma they become the \"Dark\" mode of the same variables.",
+    "Complementare, analoghi e triade ottenuti ruotando la tinta (H) a parità di luminosità e croma, così i colori pesano uguale. Clic su un colore per copiarne l'HEX, \"+\" per aggiungerlo alla scala.": "Complementary, analogous and triad, made by rotating the hue (H) at the same lightness and chroma, so the colors carry the same weight. Click a color to copy its HEX, \"+\" to add it to the scale.",
+    "Premi \"Genera\" o la barra spaziatrice. Il lucchetto blocca i colori da tenere e le palette successive nascono attorno a quelli. Clic sull'HEX per copiarlo, sul cerchio per sceglierlo a mano, \"+\" per aggiungerlo alla scala.": "Press \"Generate\" or the space bar. The lock keeps the colors you like and the next palettes are built around them. Click the HEX to copy it, the circle to pick it by hand, \"+\" to add it to the scale.",
+    "I colori della palette in tutti i formati: clic su un valore per copiarlo. Il CMYK è indicativo (senza profilo colore), per la stampa verifica con la tipografia. Pantone non è incluso perché le sue librerie sono proprietarie.": "The palette colors in every format: click a value to copy it. CMYK is approximate (no color profile), check with your printer before printing. Pantone is not included because its libraries are proprietary.",
+    'Scala OKLCH': 'OKLCH Scale', 'Sezioni': 'Sections', 'Impostazioni': 'Settings', 'Scala': 'Scale', 'Tinte': 'Hues', 'Palette': 'Palette', 'Variazioni': 'Variations',
+    'Contrasto': 'Contrast', 'Da immagine': 'From image', 'Mockup': 'Mockup',
+    'Ogni HEX diventa lo step di riferimento e la pagina genera la scala in OKLCH. Più colori insieme, grigio a confronto, dark mode e contrasti WCAG. Funziona anche offline.': 'Each HEX becomes the reference step and the page builds the scale in OKLCH. Several colors at once, grey comparison, dark mode and WCAG contrast. Works offline too.',
+    'Tema della pagina': 'Page theme', 'Segue le impostazioni del sistema': 'Follows your system settings', 'Auto': 'Auto', 'Chiaro': 'Light', 'Scuro': 'Dark', 'Lingua': 'Language',
+    // Colori
+    'Colori': 'Colors', 'Nome': 'Name', 'HEX (step rif.)': 'HEX (ref. step)', 'Tinta chiari °': 'Hue lights °', 'Tinta scuri °': 'Hue darks °',
+    'Rotazione della tinta verso lo step più chiaro': 'Hue rotation towards the lightest step', 'Rotazione della tinta verso lo step più scuro': 'Hue rotation towards the darkest step',
+    'Rotazione tinta chiari': 'Hue rotation, lights', 'Rotazione tinta scuri': 'Hue rotation, darks',
+    'Il primo colore è sempre attivo': 'The first color is always active', 'Rimuovi': 'Remove', 'Selettore colore': 'Color picker',
+    '+ Aggiungi colore': '+ Add color', 'Colori predefiniti': 'Default colors', 'Ripristina accent, success, warning, error (il primo colore resta)': 'Restore accent, success, warning, error (the first color stays)',
+    'Stessa curva di luminosità del primo colore': 'Same lightness curve as the first color',
+    'Se attivo, ogni step di tutti i colori ha la stessa L (OKLCH) del primo colore: le scale hanno lo stesso peso visivo, ma lo step di riferimento degli altri colori viene ricalcolato e non coincide più esattamente col loro HEX. "Tinta chiari/scuri" ruota H (in gradi) verso gli step estremi.': 'When on, every step of every color gets the same L (OKLCH) as the first color: the scales have the same visual weight, but the reference step of the other colors is recalculated and no longer matches their HEX exactly. "Hue lights/darks" rotates H (in degrees) towards the end steps.',
+    // Step
+    'Numero di step': 'Number of steps', 'Primo step': 'First step', 'Incremento': 'Increment', 'Step di riferimento': 'Reference step',
+    'Step personalizzati (separati da virgola; se compilato sostituisce numero, primo step e incremento)': 'Custom steps (comma separated; when filled it replaces number, first step and increment)',
+    'es. 00, 02, 03, 05, 07, 10, 20 …': 'e.g. 00, 02, 03, 05, 07, 10, 20 …',
+    'Scala di riferimento (00 … 100)': 'Reference scale (00 … 100)', 'Scala regolare (5 … 100)': 'Regular scale (5 … 100)',
+    // Curva
+    'Curva': 'Curve', 'Croma sullo step più chiaro': 'Chroma on the lightest step', 'Croma sullo step più scuro': 'Chroma on the darkest step',
+    'L dello step più chiaro': 'L of the lightest step', 'Profondità degli scuri': 'Depth of darks', 'Ripristina curva': 'Reset curve',
+    // Grigio e dark
+    'Grigio e dark mode': 'Grey and dark mode', 'Includi grey negli export': 'Include grey in exports', 'Genera anche la dark mode': 'Also generate dark mode',
+    'Grigi personalizzati (HEX in ordine di step; vuoto = grigio di riferimento: grey-00 FFFFFF, grey-50 808080, grey-100 000000)': 'Custom greys (HEX in step order; empty = reference grey: grey-00 FFFFFF, grey-50 808080, grey-100 000000)',
+    'Croma in dark mode': 'Dark mode chroma',
+    'Dark mode: ogni step prende il colore dello step speculare della scala chiara (il più chiaro diventa il più scuro), con la croma regolabile. Nomi uguali, così in Figma diventano il modo "Dark" delle stesse variabili.': 'Dark mode: each step takes the color of the mirrored step of the light scale (the lightest becomes the darkest), with adjustable chroma. Same names, so in Figma they become the "Dark" mode of the same variables.',
+    // Azioni
+    'Copia HEX': 'Copy HEX', 'Copia variabili CSS': 'Copy CSS variables', 'Copia JSON': 'Copy JSON', 'Copia SVG per Figma': 'Copy SVG for Figma', 'Scarica SVG': 'Download SVG',
+    'Scarica variabili Figma (.json)': 'Download Figma variables (.json)', 'Copia variabili Figma': 'Copy Figma variables', 'Copia link': 'Copy link',
+    'Copia un link che riapre la pagina con questi colori e impostazioni (anche da mettere nei preferiti)': 'Copy a link that reopens the page with these colors and settings (you can bookmark it too)',
+    'Installa come app': 'Install as app', 'Anteprima': 'Preview',
+    // Tabella
+    'Grey': 'Grey', 'ΔL grey': 'ΔL grey', 'Testo bianco': 'White text', 'Testo nero': 'Black text', 'riferimento': 'reference',
+    'Differenza di luminosità OKLCH rispetto al grigio dello stesso step': 'OKLCH lightness difference from the grey of the same step',
+    'Testo leggibile: usa step di': 'Readable text: use steps of', 'nessuno': 'none', 'Copia OKLCH': 'Copy OKLCH',
+    'Copia OKLCH (croma ridotta per il gamut sRGB)': 'Copy OKLCH (chroma reduced for the sRGB gamut)',
+    'AAA: ok per qualsiasi testo': 'AAA: fine for any text', 'AA: ok per testo normale': 'AA: fine for normal text',
+    'Solo testo grande (≥ 24px, o ≥ 18,66px bold) e icone': 'Large text only (≥ 24px, or ≥ 18.66px bold) and icons', 'AA grande': 'AA large', 'No': 'No', 'Non passa WCAG': 'Fails WCAG',
+    'Matrice contrasti testo / sfondo': 'Text / background contrast matrix',
+    'Righe = sfondo, colonne = testo (stesso colore o grey, come scelto sopra la tabella). Valori: rapporto di contrasto WCAG.': 'Rows = background, columns = text (same color or grey, as chosen above the table). Values: WCAG contrast ratio.',
+    'Grassetto': 'Bold', 'sottolineato': 'underlined', '≥ 7 (AAA), normale ≥ 3 (solo testo grande), vuoto = non passa.': '≥ 7 (AAA), regular ≥ 3 (large text only), empty = fails.',
+    'sfondo ↓ · testo →': 'background ↓ · text →',
+    // Spiegazioni
+    'Come viene calcolata': 'How it is calculated',
+    'sRGB → RGB lineare → OKLab → OKLCH. Verso il chiaro la luminosità sale a passi uguali fino a "L dello step più chiaro"; verso lo scuro scende verso 0,15 per la percentuale "Profondità degli scuri". La croma è massima sullo step di riferimento e cala con una curva morbida fino alle percentuali indicate agli estremi. La rotazione tinta sposta H in modo graduale (0 sul riferimento, tutto il valore sullo step estremo). Se un colore esce dal gamut sRGB la croma viene ridotta (ricerca binaria, 24 iterazioni) senza toccare L e H: questi step sono segnati in arancione.': 'sRGB → linear RGB → OKLab → OKLCH. Towards the light end, lightness rises in equal steps up to "L of the lightest step"; towards the dark end it drops towards 0.15 by the "Depth of darks" percentage. Chroma peaks on the reference step and eases off with a smooth curve to the percentages set for the ends. Hue rotation shifts H gradually (0 on the reference, the full value on the end step). If a color falls outside the sRGB gamut its chroma is reduced (binary search, 24 iterations) without touching L and H: those steps are marked in orange.',
+    'ΔL grey: differenza di luminosità OKLCH (in punti %) tra lo step del colore e lo stesso step del grigio. Vicino a 0 = stesso peso visivo; in arancione oltre ±5.': 'ΔL grey: OKLCH lightness difference (in % points) between the color step and the same grey step. Close to 0 = same visual weight; orange beyond ±5.',
+    'Testo leggibile: per ogni step indica quali step (dello stesso colore o del grigio) si possono usare come testo sopra quello sfondo con contrasto AA (≥ 4,5) o AAA (≥ 7).': 'Readable text: for each step, shows which steps (of the same color or of grey) can be used as text on that background with AA (≥ 4.5) or AAA (≥ 7) contrast.',
+    'Installarla come app': 'Installing it as an app',
+    'Aperta da file (doppio clic sul .html) la pagina funziona già offline e si può salvare nei preferiti. Per installarla come app (Dock, schermata Home del telefono) il browser richiede che sia servita da un indirizzo web: carica la cartella': 'Opened as a file (double-click the .html) the page already works offline and can be bookmarked. To install it as an app (Dock, phone home screen) the browser needs it served from a web address: upload the',
+    '(index.html, manifest, service worker, icone) su un hosting statico qualsiasi, ad esempio Netlify Drop o GitHub Pages, aprila con Chrome o Edge e premi "Installa come app" (su iPhone: Condividi → Aggiungi alla schermata Home; su Safari per Mac: File → Aggiungi al Dock). Dopo la prima apertura funziona anche senza connessione.': 'folder (index.html, manifest, service worker, icons) to any static host, for example Netlify Drop or GitHub Pages, open it in Chrome or Edge and press "Install as app" (on iPhone: Share → Add to Home Screen; in Safari on Mac: File → Add to Dock). After the first visit it also works without a connection.',
+    // Generatore di tinte
+    'Generatore di tinte': 'Hue generator', 'Colore di partenza': 'Starting color', 'Usa il colore selezionato nella scala': 'Use the color selected in the scale', 'Ampiezza analoghi': 'Analogous spread',
+    'Da un HEX ricava complementare, analoghi e triade ruotando la tinta (H) in OKLCH a parità di luminosità e croma, così i colori hanno lo stesso peso visivo. Clic su un colore per copiare l\'HEX, "+" per aggiungerlo ai colori della scala.': 'From a HEX it derives complementary, analogous and triad colors by rotating the hue (H) in OKLCH at the same lightness and chroma, so the colors have the same visual weight. Click a color to copy its HEX, "+" to add it to the scale colors.',
+    'Complementare': 'Complementary', 'Analoghi': 'Analogous', 'Triade': 'Triad', 'base': 'base', 'complementare': 'complementary',
+    'Aggiungi ai colori della scala': 'Add to the scale colors', 'Base': 'Base', '* croma ridotta per restare in sRGB': '* chroma reduced to stay in sRGB',
+    'colore quasi neutro: ruotare la tinta cambia poco': 'nearly neutral color: rotating the hue changes little',
+    // Palette generator
+    'Palette generator': 'Palette generator', 'Genera': 'Generate', 'spazio': 'space', 'Annulla': 'Undo', 'Torna alla palette precedente': 'Back to the previous palette', 'Armonia': 'Harmony',
+    'Casuale': 'Random', 'Monocromatica': 'Monochromatic', 'Complementari divisi': 'Split complementary', 'Tetrade': 'Tetrad', 'Aggiungi tutti alla scala': 'Add all to the scale',
+    'Premi "Genera" o la barra spaziatrice per una nuova palette armonica in OKLCH. Blocca con il lucchetto i colori che ti piacciono: le palette successive vengono costruite attorno a quelli. Clic sull\'HEX per copiarlo, sull\'icona a cerchio per sceglierlo a mano, "+" per aggiungerlo ai colori della scala.': 'Press "Generate" or the space bar for a new harmonious OKLCH palette. Lock the colors you like: the next palettes are built around them. Click a HEX to copy it, the circle icon to pick it by hand, "+" to add it to the scale colors.',
+    'Blocca questo colore': 'Lock this color', 'Sblocca': 'Unlock', 'Cambia colore': 'Change color',
+    // Variazioni
+    'Variazioni della palette': 'Palette variations',
+    'Varianti della palette qui sopra. Clic su un colore per copiarne l\'HEX, clic sull\'etichetta di una riga per usarla come palette (con "Annulla" torni indietro).': 'Variants of the palette above. Click a color to copy its HEX, click a row label to use it as the palette ("Undo" takes you back).',
+    'Sfumature': 'Shade', 'Saturazione': 'Saturation', 'Tinta': 'Hue', 'Temperatura': 'Temperature', 'Daltonismo': 'Color blindness', 'Luminosità': 'Lightness', 'Gradiente': 'Gradient', 'Tema': 'Theme',
+    'Originale': 'Original', 'Usa questa riga come palette': 'Use this row as the palette',
+    'Protanopia': 'Protanopia', 'Deuteranopia': 'Deuteranopia', 'Tritanopia': 'Tritanopia', 'Protanomalia': 'Protanomaly', 'Deuteranomalia': 'Deuteranomaly', 'Tritanomalia': 'Tritanomaly', 'Acromatopsia': 'Achromatopsia',
+    // Contrast checker
+    'Contrast checker': 'Contrast checker', 'Testo': 'Text', 'Sfondo': 'Background', 'Inverti testo e sfondo': 'Swap text and background',
+    'Scegli testo e sfondo, poi sposta la luminosità (L OKLCH, tinta e croma restano uguali) finché la combinazione diventa accessibile, oppure usa "AA" / "AAA" per trovare il colore più vicino che passa.': 'Pick text and background, then move the lightness (OKLCH L, hue and chroma stay the same) until the pair becomes accessible, or use "AA" / "AAA" to find the closest color that passes.',
+    'Luminosità (L)': 'Lightness (L)', 'Più vicino che passa:': 'Closest that passes:', 'Testo grande e componenti UI': 'Large text and UI components',
+    'Testo normale': 'Normal text', 'Testo grande': 'Large text', 'Componenti UI e grafica': 'UI components and graphics', 'Passa': 'Pass', 'Non passa': 'Fail',
+    'Testo normale: il rapido volo della volpe marrone sopra il cane pigro.': 'Normal text: the quick brown fox jumps over the lazy dog.',
+    'Testo grande 24px': 'Large text 24px', 'Testo grande grassetto 19px': 'Large bold text 19px', 'Pulsante': 'Button', 'Campo di testo': 'Text field',
+    'Verde: AAA · azzurro: AA · giallo: solo testo grande · rosso: non passa': 'Green: AAA · blue: AA · yellow: large text only · red: fails',
+    'Selettore Testo': 'Text picker', 'Selettore Sfondo': 'Background picker',
+    // Selettore colore
+    'Modalità': 'Mode', 'Preleva un colore dallo schermo': 'Pick a color from the screen',
+    // Messaggi
+    'Copiato negli appunti': 'Copied to clipboard', 'File scaricato': 'File downloaded', 'Scaricati Light.tokens.json e Dark.tokens.json': 'Downloaded Light.tokens.json and Dark.tokens.json',
+    'Scaricato Light.tokens.json': 'Downloaded Light.tokens.json', 'Link copiato: riapre la pagina con questi colori e impostazioni': 'Link copied: it reopens the page with these colors and settings',
+    'Impostazioni caricate dal link': 'Settings loaded from the link', 'Gli step devono essere numeri': 'Steps must be numbers', 'Gli step devono essere in ordine crescente': 'Steps must be in ascending order',
+    'Lo step di riferimento non è tra gli step della scala': 'The reference step is not one of the scale steps',
+    // Strumenti grafici
+    'Estrai colori da un\'immagine': 'Extract colors from an image',
+    'Trascina qui un logo o una foto, incollala (⌘V) o sceglila dal computer. L\'immagine resta nel browser e non viene caricata da nessuna parte. Clic su un punto dell\'immagine per copiarne il colore.': 'Drop a logo or photo here, paste it (⌘V) or pick it from your computer. The image stays in your browser and is not uploaded anywhere. Click a point on the image to copy its color.',
+    'Trascina un\'immagine o fai clic per sceglierla': 'Drop an image or click to choose one', 'Usa come palette': 'Use as palette',
+    'Il file non è un\'immagine': 'The file is not an image', 'Palette aggiornata dall\'immagine': 'Palette updated from the image',
+    'Conversioni': 'Conversions',
+    'I colori della palette in tutti i formati. Clic su un valore per copiarlo. Il CMYK è indicativo (conversione semplice, senza profilo colore): per la stampa verifica sempre con il profilo della tipografia. Il Pantone non è incluso: le librerie Pantone sono proprietarie e non possono essere inserite nella pagina.': 'The palette colors in every format. Click a value to copy it. CMYK is indicative (simple conversion, no color profile): for print always check with your printer\'s profile. Pantone is not included: Pantone libraries are proprietary and cannot be embedded in the page.',
+    'CMYK (indicativo)': 'CMYK (indicative)', 'Copia': 'Copy',
+    'Anteprima su mockup': 'Mockup preview',
+    'La palette applicata a un\'interfaccia e a un piccolo poster. I ruoli vengono assegnati in automatico (sfondo il più chiaro, testo il più scuro, primario e accento i più saturi): "Cambia ruoli" li ruota.': 'The palette applied to an interface and a small poster. Roles are assigned automatically (background the lightest, text the darkest, primary and accent the most saturated): "Change roles" rotates them.',
+    'Cambia ruoli': 'Change roles', 'sfondo': 'background', 'testo': 'text', 'primario': 'primary', 'accento': 'accent',
+    'Studio': 'Studio', 'Progetti': 'Projects', 'Servizi': 'Services', 'Contatti': 'Contact', 'Un titolo che si fa notare': 'A headline that stands out',
+    'Testo di presentazione sopra il colore primario, per verificare leggibilità e carattere della palette.': 'Intro copy on the primary color, to check the palette\'s readability and character.',
+    'Inizia ora': 'Get started', 'Scopri di più': 'Learn more', 'Novità': 'New', 'Card prodotto': 'Product card', 'Descrizione breve con testo secondario.': 'Short description with secondary text.',
+    'Acquista': 'Buy', 'Card in evidenza': 'Featured card', 'Colore pieno con testo in bianco o nero, scelto in automatico.': 'Solid color with white or black text, picked automatically.',
+    'Etichetta': 'Label', 'Avviso: questo è un messaggio informativo con il colore d\'accento.': 'Notice: this is an informational message in the accent color.',
+    'Festival': 'Color', 'del colore': 'festival', '12 — 14 maggio · Ingresso libero': 'May 12 — 14 · Free entry',
+    'Gradienti': 'Gradients', 'Sfumatura tra i colori della palette. L\'interpolazione in OKLab o OKLCH evita i passaggi grigi e spenti a metà strada.': 'A blend across the palette colors. OKLab or OKLCH interpolation avoids grey, muddy midpoints.',
+    'Tipo': 'Type', 'Lineare': 'Linear', 'Radiale': 'Radial', 'Conico': 'Conic', 'Interpolazione': 'Interpolation', 'Angolo': 'Angle', 'Inverti': 'Reverse', 'Copia CSS': 'Copy CSS',
+    'Servono almeno 2 colori': 'At least 2 colors are needed', 'SVG scaricato (il conico è esportato come lineare)': 'SVG downloaded (conic is exported as linear)',
+    'Palette salvate': 'Saved palettes',
+    'Una libreria nel browser per cliente o progetto. Esporta in .ase per Illustrator, Photoshop e InDesign, o in PNG da condividere. Fai ogni tanto un backup JSON: i dati restano solo in questo browser.': 'A library in your browser, by client or project. Export to .ase for Illustrator, Photoshop and InDesign, or to PNG for sharing. Make a JSON backup now and then: the data lives only in this browser.',
+    'Nome palette': 'Palette name', 'Cliente o progetto': 'Client or project', 'Salva palette corrente': 'Save current palette', 'Esporta tutte (.ase)': 'Export all (.ase)',
+    'Backup JSON': 'JSON backup', 'Importa JSON': 'Import JSON', 'Nessuna palette salvata.': 'No saved palettes yet.', 'Senza progetto': 'No project',
+    'Carica': 'Load', 'Elimina': 'Delete', 'Conferma': 'Confirm', 'File JSON non valido': 'Invalid JSON file', 'Spazio del browser esaurito: fai un backup JSON': 'Browser storage is full: make a JSON backup',
+    'Token semantici': 'Semantic tokens',
+    'Ruoli d\'uso (sfondo, testo, bordo…) mappati sugli step della scala, in chiaro e in scuro. Il testo è sempre lo step più vicino al riferimento che passa AA sulla superficie. Esportati per Figma come file separati (Semantic.Light / Semantic.Dark), con nella descrizione lo step di origine.': 'Usage roles (background, text, border…) mapped onto the scale steps, in light and dark. Text is always the step closest to the reference that passes AA on the surface. Exported for Figma as separate files (Semantic.Light / Semantic.Dark), with the source step in the description.',
+    'Scarica token semantici Figma (.json)': 'Download Figma semantic tokens (.json)', 'Token': 'Token',
+    'Scaricati Semantic.Light.tokens.json e Semantic.Dark.tokens.json': 'Downloaded Semantic.Light.tokens.json and Semantic.Dark.tokens.json',
+    // Descrizioni token Figma
+    'colore di riferimento': 'reference color', 'croma ridotta al gamut sRGB': 'chroma reduced to the sRGB gamut'
+  };
+  const NAMES = { analoghi: 'analogous', monocromatica: 'monochromatic', complementare: 'complementary', 'complementari divisi': 'split complementary', triade: 'triad', tetrade: 'tetrad' };
+  const P = [   // testi con valori: [regex, sostituzione]
+    [/^Copiato (.+)$/, 'Copied $1'],
+    [/^Copia (#[0-9A-F]{6})$/, 'Copy $1'],
+    [/^Copia (#[0-9A-F]{6}) · croma ridotta al gamut sRGB$/, 'Copy $1 · chroma reduced to the sRGB gamut'],
+    [/^Copia HEX \(= (.+) della scala chiara\)$/, 'Copy HEX (= light scale $1)'],
+    [/^(.+) \(= (.+) della scala chiara\)$/, '$1 (= light scale $2)'],
+    [/^Attiva (.+)$/, 'Enable $1'],
+    [/^: riferimento$/, ': reference'],
+    [/^(\d+) step ridotti al gamut sRGB$/, '$1 steps reduced to the sRGB gamut'],
+    [/^luminosità allineata: riferimento ricalcolato per (.+)$/, 'aligned lightness: reference recalculated for $1'],
+    [/^Grigi personalizzati: servono (\d+) HEX validi \(ne ho (\d+)\), uso il grigio di riferimento\.$/, 'Custom greys: $1 valid HEX needed (got $2), using the reference grey.'],
+    [/^HEX non valido per "(.*)"$/, 'Invalid HEX for "$1"'], [/^HEX non valido: (.*)$/, 'Invalid HEX: $1'],
+    [/^Due colori hanno lo stesso nome: "(.*)"$/, 'Two colors have the same name: "$1"'],
+    [/^Testo (.+) leggibile$/, 'Readable $1 text'],
+    [/^Step di (.+) usabili come testo su (.+)$/, '$1 steps usable as text on $2'],
+    [/^L ([\d.]+)% contro grey ([\d.]+)%$/, 'L $1% vs grey $2%'],
+    [/^Testo bianco: contrasto (.+)$/, 'White text: contrast $1'], [/^Testo nero: contrasto (.+)$/, 'Black text: contrast $1'],
+    [/^(.+) su (.+): ([\d.]+:1)$/, '$1 on $2: $3'],
+    [/^Copia (.+)$/, 'Copy $1'],
+    [/^più calda (\d+)%$/, 'warmer $1%'], [/^più fredda (\d+)%$/, 'cooler $1%'],
+    [/^Armonia: (.+?)( · (\d+) (colore bloccato|colori bloccati))?$/, (m, a, _x, n, w) => 'Harmony: ' + (NAMES[a] || a) + (n ? ` · ${n} ${w === 'colore bloccato' ? 'locked color' : 'locked colors'}` : '')],
+    [/^· (\d+) (colore bloccato|colori bloccati)$/, (m, n, w) => `· ${n} ${w === 'colore bloccato' ? 'locked color' : 'locked colors'}`],
+    [/^(\d+) (colore bloccato|colori bloccati)$/, (m, n, w) => `${n} ${w === 'colore bloccato' ? 'locked color' : 'locked colors'}`],
+    [/^Aggiunto "(.+)" ai colori della scala$/, 'Added "$1" to the scale colors'],
+    [/^Aggiunti (\d+) colori alla scala$/, 'Added $1 colors to the scale'],
+    [/^Palette aggiornata: (.+)$/, (m, l) => 'Palette updated: ' + tr(l)],
+    [/^Nessun colore con questa tinta raggiunge (.+)$/, 'No color with this hue reaches $1'],
+    [/^Testo: (.+)$/, 'Text: $1'], [/^Sfondo: (.+)$/, 'Background: $1'],
+    [/^Copia (#[0-9A-F]{6})(.*)$/, 'Copy $1$2'],
+    [/^(\d+) colori · (\d+) pixel analizzati · doppio clic sull'immagine per cambiarla$/, '$1 colors · $2 pixels analysed · double-click the image to change it'],
+    [/^(.+) · (\d+) colori$/, '$1 · $2 colors'],
+    [/^Salvata "(.+)"$/, 'Saved "$1"'], [/^Caricata "(.+)"$/, 'Loaded "$1"'], [/^Eliminata "(.+)"$/, 'Deleted "$1"'], [/^Importate (\d+) palette$/, 'Imported $1 palettes'],
+    [/^Palette (\d+)$/, 'Palette $1'],
+    [/^· (testo|primario|accento)$/, (m, w) => '· ' + ({ testo: 'text', primario: 'primary', accento: 'accent' })[w]]
+  ];
+  // sostituzioni dentro testi composti (descrizioni dei token Figma)
+  const SUBS = [[' · colore di riferimento', ' · reference color'], [' · croma ridotta al gamut sRGB', ' · chroma reduced to the sRGB gamut'], [/ · dark = step (\S+) chiaro/, ' · dark = light step $1']];
+
+  function tr(s) {
+    if (lang !== 'en' || !s) return s;
+    const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
+    if (!core) return s;
+    let out = D[core];
+    if (out === undefined) for (const [re, rep] of P) { if (re.test(core)) { out = core.replace(re, rep); break; } }
+    if (out === undefined) { out = core; SUBS.forEach(([a, b]) => { out = out.replace(a, b); }); }
+    return m[1] + out + m[3];
+  }
+  window.tr = tr;
+  window.uiLang = () => lang;
+
+  const ATTRS = ['title', 'placeholder', 'aria-label'];
+  function translateNode(n) {
+    if (n.nodeType === 3) { const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return; }
+    if (n.nodeType !== 1 || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE') return;
+    ATTRS.forEach(a => { const v = n.getAttribute(a); if (v) { const t = tr(v); if (t !== v) n.setAttribute(a, t); } });
+    n.childNodes.forEach(translateNode);
+  }
+
+  // selettore It / En
+  const sw = document.getElementById('uiLang');
+  sw.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  sw.addEventListener('click', e => {
+    const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === lang) return;
+    try { localStorage.setItem(KEY, b.dataset.lang); } catch (err) {}
+    location.reload();      // lo stato (colori, impostazioni) è salvato: la pagina si riapre nella nuova lingua
+  });
+
+  if (lang !== 'en') return;
+  document.documentElement.lang = 'en';
+  document.title = tr(document.title);
+  translateNode(document.body);
+  new MutationObserver(list => list.forEach(m => {
+    if (m.type === 'characterData') translateNode(m.target);
+    else if (m.type === 'attributes') { const v = m.target.getAttribute(m.attributeName), t = tr(v); if (v && t !== v) m.target.setAttribute(m.attributeName, t); }
+    else m.addedNodes.forEach(translateNode);
+  })).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+})();
+</script>
+</body>
+</html>

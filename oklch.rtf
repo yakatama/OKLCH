@@ -1,0 +1,93 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh14000\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 # Color Scale Generator\
+\
+Generates color scale variables in Figma by scaling a key color across lightness and chroma in the OKLCH color space.\
+\
+## Information to Confirm with the User\
+\
+When this skill is invoked, confirm the following. Ask the user for any missing items.\
+\
+1. **Key Color** \'97 RGB or HEX value. Multiple colors are supported (e.g. Blue #3B82F6, Red #EF4444).\
+2. **Step Count** \'97 Total number of scale steps to generate (e.g. 9, 11, 13).\
+3. **Step Naming** \'97 Naming convention for each step (e.g. 100/200/.../1300 or 50/100/200/.../950).\
+4. **Key Color Position** \'97 Which step the key color occupies (e.g. step 7 of 13 = 700).\
+5. **Target Collection** \'97 Variable collection name to store the variables in. Creates a new one if unspecified.\
+6. **Group Prefix** \'97 Variable name group path (e.g. "Color/" \uc0\u8594  Color/Blue/700). Default: "Color/"\
+\
+## Scaling Algorithm\
+\
+### Color Space: OKLCH\
+\
+OKLCH is a perceptually uniform color space that allows independent manipulation of Lightness (L), Chroma (C), and Hue (H) axes.\
+\
+### Conversion Pipeline\
+\
+sRGB \uc0\u8594  Linear RGB \u8594  OKLab \u8594  OKLCH, then reverse after scaling.\
+\
+sRGB \uc0\u8596  Linear:\
+- toLinear(c) = c \uc0\u8804  0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4\
+- toSrgb(c) = c \uc0\u8804  0.0031308 ? 12.92 * c : 1.055 * c ^ (1/2.4) - 0.055\
+\
+Linear RGB \uc0\u8594  OKLab conversion matrix (Bj\'f6rn Ottosson):\
+- Apply cube root to intermediate LMS values, then compute OKLab L, a, b\
+- OKLab \uc0\u8594  OKLCH: C = sqrt(a\'b2 + b\'b2), H = atan2(b, a)\
+\
+### Lightness (L) Distribution\
+\
+Using the key color's OKLCH Lightness as the anchor:\
+- **Light side** (steps before key): Interpolate from L_key \uc0\u8594  L_max (0.985)\
+- **Dark side** (steps after key): Interpolate from L_key \uc0\u8594  L_min (0.15)\
+\
+Interpolation fractions are evenly spaced across the step count:\
+- Light side i-th (0 = lightest): fraction = 1 - (i / lightStepCount) \'d7 0.8\
+- Dark side i-th (0 = just after key): fraction = ((i + 1) / darkStepCount) \'d7 0.93\
+\
+### Chroma (C) Distribution\
+\
+Key color's Chroma is treated as maximum (1.0), tapering toward both ends:\
+- Key step: 1.0\
+- Lightest step: 0.05\'960.08\
+- Darkest step: 0.15\'960.20\
+- Intermediate steps: Smooth power-curve interpolation\
+\
+### Hue (H) Preservation\
+\
+Hue is held constant at the key color's value across all steps.\
+\
+### sRGB Gamut Clamping\
+\
+When converting OKLCH \uc0\u8594  sRGB, out-of-gamut colors are clamped by binary-searching Chroma (24 iterations) to the gamut boundary. Hue and Lightness are not altered.\
+\
+## Execution Steps\
+\
+### Step 1: Locate or Create the Target Collection\
+\
+Use `evaluate_script` to find the target collection or create a new one. If reusing an existing collection, confirm the mode ID.\
+\
+### Step 2: Generate the Scale\
+\
+Generate all steps for all colors in a single `evaluate_script` call:\
+1. Convert the key color to OKLCH\
+2. Compute per-step L and C (H fixed)\
+3. Gamut-clamp and convert back to sRGB\
+4. Create variables and set values (using `\{ r, g, b, a: 1 \}` format)\
+\
+If a variable with the same name already exists, overwrite its value via `setValueForMode`.\
+\
+### Step 3: Report Results\
+\
+Report the number of generated colors, step structure, and the key color's OKLCH values (L, C, H) to the user.\
+\
+## Important Notes\
+\
+- COLOR variable values must use `\{ r, g, b, a \}` format (including `a`)\
+- Variable names may only contain alphanumerics, hyphens, underscores, and `/` (group separator)\
+- To avoid name collisions when renaming: process from highest number to lowest\
+- Inherently light colors (e.g. Yellow) may have small differences between light-side steps \'97 this is expected\
+- Low-chroma colors (e.g. Gray) will maintain low chroma across all steps \'97 this is expected}
