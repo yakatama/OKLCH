@@ -7,34 +7,76 @@
   const post = msg => parent.postMessage({ pluginMessage: msg }, '*');
   const rgb = c => ({ r: c.r, g: c.g, b: c.b });
 
-  // impostazioni del pannello Figma (collezione e gruppo), salvate come il resto della pagina
+  // impostazioni del pannello Figma, salvate come il resto della pagina
   const KEY = 'dcolor-figma';
-  let st = { collection: 'dColor', group: '' };
+  let st = { kind: 'scale', collection: 'dColor', group: '', primCollection: 'Base tokens', map: {} };
   try { Object.assign(st, JSON.parse(dStore.getItem(KEY) || '{}')); } catch (e) {}
-  const col = $('fgCol'), grp = $('fgGroup');
-  col.value = st.collection; grp.value = st.group;
-  const save = () => { st.collection = col.value.trim() || 'dColor'; st.group = grp.value.trim().replace(/^\/+|\/+$/g, ''); dStore.setItem(KEY, JSON.stringify(st)); };
-  col.addEventListener('change', save); grp.addEventListener('change', save);
+  if (!st.map || typeof st.map !== 'object') st.map = {};
+  const kind = $('fgKind'), col = $('fgCol'), grp = $('fgGroup'), map = $('fgMap');
+  const INFO = {
+    scale: 'Crea o aggiorna le variabili colore (modi Light e Dark) nel file aperto: stessi nomi del file .tokens.json.',
+    prim: 'Crea o aggiorna le primitive (un solo modo, nascoste dalla pubblicazione e dai menu) con il nome scelto per ogni colore. Le altre variabili della collezione non vengono toccate.'
+  };
+  const slug = s => String(s || '').trim().replace(/\s+/g, '-').replace(/[^\w.-]+/g, '');
+  const mapOf = name => st.map[name] || { name: slug(name) || 'color', on: name !== 'grey' };   // i grigi esistono già: esclusi di default
+  const save = () => {
+    st.kind = kind.value;
+    if (st.kind === 'prim') st.primCollection = col.value.trim() || 'Base tokens';
+    else { st.collection = col.value.trim() || 'dColor'; st.group = grp.value.trim().replace(/^\/+|\/+$/g, ''); }
+    map.querySelectorAll('[data-fgc]').forEach(r => {
+      st.map[r.dataset.fgc] = { name: slug(r.querySelector('input[type=text]').value) || slug(r.dataset.fgc), on: r.querySelector('input[type=checkbox]').checked };
+    });
+    dStore.setItem(KEY, JSON.stringify(st));
+  };
+  function renderMap() {
+    const names = (window.currentModel && window.currentModel.colors ? window.currentModel.colors.map(c => c.name) : []).concat(['grey']);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    map.innerHTML = names.map(n => { const m = mapOf(n);
+      return `<label class="fgrow" data-fgc="${esc(n)}"><input type="checkbox"${m.on ? ' checked' : ''}> ${esc(n)} → <input type="text" value="${esc(m.name)}" spellcheck="false"></label>`; }).join('') +
+      '<span class="fghint">Nome della scala in Figma per ogni colore. Esempio: brand diventa brand/brand-05 … brand/brand-100.</span>';
+  }
+  function show() {
+    const prim = kind.value === 'prim';
+    col.value = prim ? st.primCollection : st.collection;
+    grp.closest('label').hidden = prim;
+    map.hidden = !prim;
+    if (prim) renderMap();
+    $('fgInfo').textContent = INFO[prim ? 'prim' : 'scale'];
+  }
+  kind.value = st.kind === 'prim' ? 'prim' : 'scale';
+  kind.addEventListener('change', () => { st.kind = kind.value; dStore.setItem(KEY, JSON.stringify(st)); show(); });
+  col.addEventListener('change', save); grp.addEventListener('change', save); map.addEventListener('change', save);
+  document.addEventListener('scalechange', () => { if (kind.value === 'prim') { save(); renderMap(); } });
+  show();
 
-  // scala/e → collezione con modi Light e Dark (stessi nomi dell'export .tokens.json)
+  const pad = l => /^\d$/.test(String(l)) ? '0' + l : String(l);   // 5 → 05, come grey/grey-05
+  const descOf = (x, isDark) => (window.tr || (s => s))(`oklch(${(x.l * 100).toFixed(2)}% ${x.c.toFixed(4)} ${x.h.toFixed(2)})` +
+    (isDark && x.from !== undefined ? ` · dark = step ${x.from} chiaro` : '') +
+    (x.isKey ? ' · colore di riferimento' : '') + (x.clamped ? ' · croma ridotta al gamut sRGB' : ''));
+
   window.registerExporter('figmaVars', {
     label: 'Scrivi scala nelle variabili',
     run(scale, cx) {
       save();
-      const item = (x, isDark) => ({ name: x.name, rgb: rgb(x.rgb), hex: x.hex.toUpperCase(),
-        desc: (window.tr || (s => s))(`oklch(${(x.l * 100).toFixed(2)}% ${x.c.toFixed(4)} ${x.h.toFixed(2)})` +
-          (isDark && x.from !== undefined ? ` · dark = step ${x.from} chiaro` : '') +
-          (x.isKey ? ' · colore di riferimento' : '') + (x.clamped ? ' · croma ridotta al gamut sRGB' : '')) });
-      post({ type: 'write-scale', lang: lang(), collection: st.collection, group: st.group,
-        light: cx.colors.flatMap(c => c.light.map(x => item(x, false))),
-        dark: cx.darkOn ? cx.colors.flatMap(c => c.dark.map(x => item(x, true))) : null });
-      $('fgInfo').textContent = lang() === 'en' ? 'Writing…' : 'Scrittura in corso…';
+      if (st.kind === 'prim') {
+        const items = [];
+        cx.colors.forEach(c => { const m = mapOf(c.name); if (!m.on) return;
+          c.light.forEach(x => items.push({ name: m.name + '/' + m.name + '-' + pad(x.label), rgb: rgb(x.rgb), desc: descOf(x, false) })); });
+        if (!items.length) { window.showToast(lang() === 'en' ? 'No color selected' : 'Nessun colore selezionato'); return false; }
+        post({ type: 'write-prim', lang: lang(), collection: st.primCollection, items });
+      } else {
+        const item = (x, isDark) => ({ name: x.name, rgb: rgb(x.rgb), hex: x.hex.toUpperCase(), desc: descOf(x, isDark) });
+        post({ type: 'write-scale', lang: lang(), collection: st.collection, group: st.group,
+          light: cx.colors.flatMap(c => c.light.map(x => item(x, false))),
+          dark: cx.darkOn ? cx.colors.flatMap(c => c.dark.map(x => item(x, true))) : null });
+      }
+      $('fgInfo').textContent = 'Scrittura in corso…';
       return false;
     }
   });
   const btn = document.querySelector('[data-export="figmaVars"]');
   btn.classList.add('primary'); btn.type = 'button';
-  $('fgInfo').before(btn);
+  $('fgMap').before(btn);
 
   // palette dBlank → collezione "Scheme", modi Palette-1 … Palette-4
   $('dbDl').classList.remove('primary');

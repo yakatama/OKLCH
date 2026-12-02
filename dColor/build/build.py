@@ -24,12 +24,14 @@ html = sub(html, 'const P = build(); if (!P) return; last = P;', 'const P = buil
 # 4. cambio lingua senza ricaricare l'iframe
 html = sub(html, 'location.reload();      // lo stato', '(window.__dcolorRelaunch ? window.__dcolorRelaunch() : location.reload());      // lo stato')
 # 5. pannello Figma sotto le esportazioni della scala
-html = sub(html, '<button type="button" id="installBtn" hidden>Installa come app</button>\n  </div>',
-  '<button type="button" id="installBtn" hidden>Installa come app</button>\n  </div>\n'
+html = sub(html, '<span id="extraActions"></span>\n    </div>',
+  '<span id="extraActions"></span>\n    </div>\n'
   '  <div class="actions" id="figmaBar">\n'
   '    <span class="glabel">Figma</span>\n'
+  '    <label class="fg">Scrivi come <select id="fgKind"><option value="scale">Scala (Light e Dark)</option><option value="prim">Primitive (un modo, nascoste)</option></select></label>\n'
   '    <label class="fg">Collezione <input type="text" id="fgCol" spellcheck="false"></label>\n'
   '    <label class="fg">Gruppo <input type="text" id="fgGroup" placeholder="nessuno" spellcheck="false"></label>\n'
+  '    <div id="fgMap" hidden></div>\n'
   '    <span class="info" id="fgInfo" style="margin:0">Crea o aggiorna le variabili colore (modi Light e Dark) nel file aperto: stessi nomi del file .tokens.json.</span>\n'
   '  </div>')
 # 6. pulsante dBlank -> collezione Scheme
@@ -41,7 +43,9 @@ html = sub(html, '  const D = {\n', '  const D = {\n'
   '    "Collezione": "Collection", "Gruppo": "Group", "nessuno": "none",\n'
   '    "Scrivi scala nelle variabili": "Write scale to variables", "Scrivi nella collezione Scheme": "Write to the Scheme collection",\n'
   '    "Crea o aggiorna le variabili colore (modi Light e Dark) nel file aperto: stessi nomi del file .tokens.json.": "Creates or updates the color variables (Light and Dark modes) in the open file: same names as the .tokens.json file.",\n'
-  '    "Scrittura in corso…": "Writing…",\n')
+  '    "Scrittura in corso…": "Writing…", "Scrivi come": "Write as", "Scala (Light e Dark)": "Scale (Light and Dark)", "Primitive (un modo, nascoste)": "Primitives (one mode, hidden)",\n'
+  '    "Nome della scala in Figma per ogni colore. Esempio: brand diventa brand/brand-05 … brand/brand-100.": "Scale name in Figma for each color. Example: brand becomes brand/brand-05 … brand/brand-100.",\n'
+  '    "Crea o aggiorna le primitive (un solo modo, nascoste dalla pubblicazione e dai menu) con il nome scelto per ogni colore. Le altre variabili della collezione non vengono toccate.": "Creates or updates the primitives (one mode, hidden from publishing and pickers) with the name chosen for each color. Other variables in the collection are left untouched.",\n')
 # 8. azioni del plugin in fondo
 html = sub(html, '</body>', plugin_js + '</body>')
 

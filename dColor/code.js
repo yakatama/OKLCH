@@ -173,6 +173,41 @@ async function writeDblank(msg) {
   reply('dblank', text);
 }
 
+// ---------- scala tipografica fluida → collezione con un modo per breakpoint (variabili numeriche) ----------
+async function writeType(msg) {
+  const lang = msg.lang;
+  const name = (msg.collection || 'Typography').trim();
+  const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  let col = collections.find(function (c) { return c.name === name; });
+  let createdCol = false;
+  if (!col) { col = figma.variables.createVariableCollection(name); col.renameMode(col.modes[0].modeId, msg.modes[0]); createdCol = true; }
+  const modeIds = [], skipped = [];
+  for (const m of msg.modes) {
+    let id = findMode(col, m);
+    if (!id) { try { id = col.addMode(m); } catch (e) { id = null; skipped.push(m); } }
+    modeIds.push(id);
+  }
+  const all = await figma.variables.getLocalVariablesAsync();
+  const existing = new Map(), taken = new Set();
+  all.forEach(function (v) { if (v.variableCollectionId !== col.id) return; if (v.resolvedType === 'FLOAT') existing.set(v.name, v); else taken.add(v.name); });
+  let created = 0, updated = 0; const clash = [];
+  for (const x of msg.vars) {
+    if (taken.has(x.name)) { clash.push(x.name); continue; }
+    let v = existing.get(x.name);
+    const isNew = !v;
+    if (isNew) { v = figma.variables.createVariable(x.name, col, 'FLOAT'); v.scopes = [x.scope]; created++; } else updated++;
+    if (isNew) col.modes.forEach(function (m) { v.setValueForMode(m.modeId, x.values[0]); });   // modi non elencati: partono dal primo breakpoint
+    modeIds.forEach(function (id, i) { if (id) v.setValueForMode(id, x.values[i]); });
+    v.description = x.desc || '';
+  }
+  let text = t(lang,
+    `Collezione "${name}"${createdCol ? ' creata' : ''}: ${created} variabili create, ${updated} aggiornate, modi ${msg.modes.filter(function (m) { return skipped.indexOf(m) < 0; }).join(', ')}.`,
+    `Collection "${name}"${createdCol ? ' created' : ''}: ${created} variables created, ${updated} updated, modes ${msg.modes.filter(function (m) { return skipped.indexOf(m) < 0; }).join(', ')}.`);
+  if (skipped.length) text += t(lang, ` Modi non aggiunti: ${skipped.join(', ')} (limite di modi del piano Figma).`, ` Modes not added: ${skipped.join(', ')} (Figma plan mode limit).`);
+  if (clash.length) text += t(lang, ` Saltate ${clash.length} (nome già usato da una variabile non numerica).`, ` Skipped ${clash.length} (name used by a non-number variable).`);
+  reply('type', text);
+}
+
 figma.ui.onmessage = async function (msg) {
   if (!msg || !msg.type) return;
   try {
@@ -195,9 +230,11 @@ figma.ui.onmessage = async function (msg) {
       await writePrim(msg);
     } else if (msg.type === 'write-dblank') {
       await writeDblank(msg);
+    } else if (msg.type === 'write-type') {
+      await writeType(msg);
     }
   } catch (e) {
-    reply(msg.type === 'write-dblank' ? 'dblank' : 'scale', (msg.lang === 'en' ? 'Error: ' : 'Errore: ') + (e && e.message ? e.message : String(e)));
+    reply(msg.type === 'write-dblank' ? 'dblank' : msg.type === 'write-type' ? 'type' : 'scale', (msg.lang === 'en' ? 'Error: ' : 'Errore: ') + (e && e.message ? e.message : String(e)));
   }
 };
 
