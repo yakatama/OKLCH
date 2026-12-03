@@ -1,1 +1,10 @@
 .DS_Store
+
+# Copie personali di Alberto, solo in locale
+backup/
+reference.png
+
+# Plugin Figma: fuori dal repo finché non è testato
+dColor/
+dColor-test/
+dColor-figma-plugin.zip
