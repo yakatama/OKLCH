@@ -6,6 +6,8 @@ Type a HEX and dColor turns it into a 20‑step [OKLCH](https://oklch.com) scale
 
 ### ▶ [Open dColor](https://yakatama.github.io/OKLCH/scala-oklch.html)
 
+[![Support dColor on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20dColor-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yakatama)
+
 No install, no account, no build step. It runs entirely in your browser and keeps working offline.
 
 ![The Scale view: a HEX becomes a 20-step OKLCH scale, next to the grey scale](docs/scale.png)
@@ -23,13 +25,12 @@ In dColor the HEX you type becomes the reference step (`brand-50` sits where `gr
 The page is organised as a sidebar with one view per tool. Most views have a **Settings** drawer and an **(i)** button that explains the method behind them.
 
 ### Scale
-- **Scale**: 20 steps (5 to 100) from one HEX, several colors side by side with the grey, lightness difference from the grey, white/black text contrast per step, readable text steps, light/dark preview, optional Display P3 gamut badges.
+- **Scale**: 20 steps (5 to 100) from one HEX, several colors side by side with the grey, lightness difference from the grey, white/black text contrast per step, readable text steps, light/dark preview, optional Display P3 gamut badges. "States from primary/secondary" generates success, warning and error in harmony with your brand colors.
 - **Semantic tokens**: background, text, border and other roles mapped onto scale steps, in light and dark mode.
-- **dBlank**: the four dBlank palettes with their `scheme-*` variables and contrast.
+- **dBlank** (optional, switch on "dBlank features" in the sidebar): the four dBlank palettes with their `scheme-*` variables and contrast.
 
 ### Palette
-- **Generator**: generative palettes (spacebar to shuffle, lock the colors you like) plus curated sources: Sanzo Wada, Werner's Nomenclature, Nippon Colors, ColorBrewer, Pantone Color of the Year and Itten's color wheel. Variations, conversions and gradients live in the same view.
-- **Hues**: complementary, analogous and triad colors at equal lightness and chroma.
+- **Generator**: generative palettes (spacebar to shuffle, lock the colors you like) plus curated sources: Sanzo Wada, Werner's Nomenclature, Nippon Colors, ColorBrewer, Pantone Color of the Year, Itten's color wheel and hue-based tints (complementary, analogous, triad at equal lightness and chroma). Variations, conversions and gradients live in the same view.
 - **From image**: drop a logo or photo and pick colors from it. The image never leaves the browser.
 - **Saved palettes**: a local library per client or project, with `.ase` export (Illustrator, Photoshop, InDesign), PNG and JSON backup.
 
@@ -97,6 +98,10 @@ The palette sources in the Generator are embedded in the page so they work offli
 - **Pantone Color of the Year** 2000–2027. HEX values are approximate screen references, not official Pantone values. PANTONE® is a trademark of Pantone LLC; this project is not affiliated with or endorsed by Pantone.
 - **Johannes Itten's** 12‑hue color wheel, with approximate HEX values.
 - OKLCH color space by [Björn Ottosson](https://bottosson.github.io/posts/oklab/). Fluid type approach inspired by [Utopia](https://utopia.fyi). Accessibility criteria from [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+
+## Support
+
+dColor is free. If it saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/yakatama) ☕
 
 ## License
 
