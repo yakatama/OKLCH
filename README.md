@@ -1,0 +1,94 @@
+# dColor
+
+**Perceptual color scales and design tokens for designers, in a single HTML file.**
+
+Type a HEX and dColor turns it into a 20‑step [OKLCH](https://oklch.com) scale, ready to sit next to your grey scale in Figma. Around that core it bundles the small tools a UI designer reaches for every day: palettes, contrast checks, dark mode, fluid type and spacing, grids, and token export.
+
+### ▶ [Open dColor](https://yakatama.github.io/OKLCH/scala-oklch.html)
+
+No install, no account, no build step. It runs entirely in your browser and keeps working offline.
+
+---
+
+## Why OKLCH
+
+OKLCH describes a color by **L**ightness, **C**hroma and **H**ue in a perceptually uniform space. Two colors with the same L look equally light, whatever their hue. That makes it a good base for scales: the same step of brand, accent, success, warning and error carries the same visual weight, and lines up with the same step of the grey scale.
+
+In dColor the HEX you type becomes the reference step (`brand-50` sits where `grey-50` sits). The other 19 steps are derived in OKLCH, mapped back into the sRGB gamut, and exported as HEX.
+
+## Features
+
+The page is organised as a sidebar with one view per tool. Most views have a **Settings** drawer and an **(i)** button that explains the method behind them.
+
+### Scale
+- **Scale**: 20 steps (5 to 100) from one HEX, several colors side by side with the grey, lightness difference from the grey, white/black text contrast per step, readable text steps, light/dark preview, optional Display P3 gamut badges.
+- **Semantic tokens**: background, text, border and other roles mapped onto scale steps, in light and dark mode.
+- **dBlank**: the four dBlank palettes with their `scheme-*` variables and contrast.
+
+### Palette
+- **Generator**: generative palettes (spacebar to shuffle, lock the colors you like) plus curated sources: Sanzo Wada, Werner's Nomenclature, Nippon Colors, ColorBrewer, Pantone Color of the Year and Itten's color wheel. Variations, conversions and gradients live in the same view.
+- **Hues**: complementary, analogous and triad colors at equal lightness and chroma.
+- **From image**: drop a logo or photo and pick colors from it. The image never leaves the browser.
+- **Saved palettes**: a local library per client or project, with `.ase` export (Illustrator, Photoshop, InDesign), PNG and JSON backup.
+
+### Check and use
+- **Contrast**: pick text and background, then move lightness until the pair passes AA or AAA.
+- **Mockup**: the palette applied to a sample interface and poster.
+- **Color blindness**: protanopia, deuteranopia, tritanopia and achromatopsia simulations, with pairs that become hard to tell apart.
+- **Targets and readability**: minimum touch target sizes and line length.
+- **WCAG for designers**: the WCAG 2.2 criteria that depend on design decisions, AA by default with an AAA toggle, linked to the W3C pages.
+
+### Typography and layout
+- **Fluid scale**: fluid type and spacing scales with `clamp()` for CSS and one mode per breakpoint for Figma.
+- **Fluid grid**: columns, gutters and margins per breakpoint, with preview, CSS and Figma layout grids.
+- **Ratios**: solve `A : B = C : D`, simplify ratios and find the nearest standard format.
+- **Radii, shadows and borders**: token scales with light and dark previews.
+
+### Export
+- **All tokens**: colors, typography, spacing, grid, radii, shadows and borders in one CSS or JSON export.
+- The Scale view also copies HEX, CSS variables, JSON or SVG, and downloads **Figma variables** (`Light.tokens.json` / `Dark.tokens.json`) ready to import.
+
+### Everywhere
+- **8 UI languages**: English, Italiano, Español, Français, Deutsch, Português, 中文, 日本語.
+- **Light, dark or system theme.**
+- **Copy link**: a URL that reopens the page with your colors and settings, handy as a bookmark.
+- **Works offline**: everything is inline in one file. Save `scala-oklch.html` anywhere and open it, even without a connection.
+
+## Use it
+
+| How | What to do |
+| --- | --- |
+| Online | Open **https://yakatama.github.io/OKLCH/scala-oklch.html** and bookmark it. |
+| Offline | Download [`scala-oklch.html`](scala-oklch.html) and open it in any modern browser. |
+| As an app | The [`app/`](app/) folder is an installable PWA version (manifest + service worker). Serve it from any static host and use **Install**. It may lag behind the main page. |
+
+dColor stores your settings and saved palettes in the browser's `localStorage`. Nothing is sent to a server. Back up the **Saved palettes** library as JSON from time to time.
+
+## Figma plugin
+
+A Figma plugin version of dColor (the same page running inside Figma, writing variables straight into your file) is being tested and will be published here when it's ready.
+
+## Repository
+
+```
+scala-oklch.html   the whole app: HTML, CSS and JavaScript in one file
+index.html         redirects the GitHub Pages root to scala-oklch.html
+app/               installable PWA version (manifest, service worker, icons)
+oklch.rtf          notes on the OKLCH method the scales are based on
+```
+
+## Data and credits
+
+The palette sources in the Generator are embedded in the page so they work offline. Credit goes to their authors and maintainers:
+
+- **Sanzo Wada**, *A Dictionary of Color Combinations*. Data from [sanzo-wada.dmbk.io](https://sanzo-wada.dmbk.io).
+- **Werner's Nomenclature of Colours** (Patrick Syme, 1821). Names and HEX values from [meodai/color-name-lists](https://github.com/meodai/color-name-lists) (MIT), based on the digital edition by [Nicholas Rougeux](https://www.c82.net/werner/).
+- **Nippon Colors**, traditional Japanese colors, from the [`nippon-colors`](https://www.npmjs.com/package/nippon-colors) package (MIT), after [nipponcolors.com](https://nipponcolors.com).
+- **ColorBrewer** by Cynthia Brewer, Mark Harrower and The Pennsylvania State University, via the [`colorbrewer`](https://www.npmjs.com/package/colorbrewer) package (Apache 2.0). See [colorbrewer2.org](https://colorbrewer2.org).
+- **Pantone Color of the Year** 2000–2027. HEX values are approximate screen references, not official Pantone values. PANTONE® is a trademark of Pantone LLC; this project is not affiliated with or endorsed by Pantone.
+- **Johannes Itten's** 12‑hue color wheel, with approximate HEX values.
+- OKLCH color space by [Björn Ottosson](https://bottosson.github.io/posts/oklab/). Fluid type approach inspired by [Utopia](https://utopia.fyi). Accessibility criteria from [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+
+## License
+
+No license has been chosen yet, so all rights are reserved by the author. Open an issue if you'd like to reuse the code.
