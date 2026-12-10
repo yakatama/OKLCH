@@ -8,6 +8,8 @@ Type a HEX and dColor turns it into a 20‑step [OKLCH](https://oklch.com) scale
 
 No install, no account, no build step. It runs entirely in your browser and keeps working offline.
 
+![The Scale view: a HEX becomes a 20-step OKLCH scale, next to the grey scale](docs/scale.png)
+
 ---
 
 ## Why OKLCH
@@ -54,26 +56,33 @@ The page is organised as a sidebar with one view per tool. Most views have a **S
 - **Copy link**: a URL that reopens the page with your colors and settings, handy as a bookmark.
 - **Works offline**: everything is inline in one file. Save `scala-oklch.html` anywhere and open it, even without a connection.
 
+## Screenshots
+
+| Palette generator (Sanzo Wada source) | Fluid type scale |
+| --- | --- |
+| ![Palette generator with the Sanzo Wada dictionary](docs/palette-generator.png) | ![Fluid type scale with clamp() values per breakpoint](docs/fluid-type.png) |
+
 ## Use it
 
 | How | What to do |
 | --- | --- |
 | Online | Open **https://yakatama.github.io/OKLCH/scala-oklch.html** and bookmark it. |
 | Offline | Download [`scala-oklch.html`](scala-oklch.html) and open it in any modern browser. |
-| As an app | The [`app/`](app/) folder is an installable PWA version (manifest + service worker). Serve it from any static host and use **Install**. It may lag behind the main page. |
+| As an app | The [`app/`](app/) folder is an installable PWA version (manifest + service worker). Open [the PWA](https://yakatama.github.io/OKLCH/app/) and use **Install** (or your browser's install button). |
 
 dColor stores your settings and saved palettes in the browser's `localStorage`. Nothing is sent to a server. Back up the **Saved palettes** library as JSON from time to time.
 
 ## Figma plugin
 
-A Figma plugin version of dColor (the same page running inside Figma, writing variables straight into your file) is being tested and will be published here when it's ready.
+A Figma plugin version of dColor (the same page running inside Figma, writing variables straight into your file) is being tested. When it's ready, its source will live in this repository and the ready-to-import `.zip` will be attached to a [GitHub Release](https://github.com/yakatama/OKLCH/releases).
 
 ## Repository
 
 ```
 scala-oklch.html   the whole app: HTML, CSS and JavaScript in one file
 index.html         redirects the GitHub Pages root to scala-oklch.html
-app/               installable PWA version (manifest, service worker, icons)
+app/               installable PWA version (same page + manifest, service worker, icons)
+docs/              screenshots used in this README
 oklch.rtf          notes on the OKLCH method the scales are based on
 ```
 
@@ -91,4 +100,4 @@ The palette sources in the Generator are embedded in the page so they work offli
 
 ## License
 
-No license has been chosen yet, so all rights are reserved by the author. Open an issue if you'd like to reuse the code.
+[MIT](LICENSE). The embedded palette data keeps the terms of the sources listed under *Data and credits*.
