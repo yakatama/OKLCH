@@ -1,8 +1,8 @@
 {
   "name": "dColor",
   "short_name": "dColor",
-  "description": "Da un HEX a una scala di colori OKLCH per Figma",
-  "lang": "it",
+  "description": "Perceptual OKLCH color scales and design tokens for designers",
+  "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
