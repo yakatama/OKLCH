@@ -26,7 +26,6 @@ The page is organised as a sidebar with one view per tool. Most views have a **S
 
 ### Scale
 - **Scale**: the reference scale (00, 02, 03, 05, 07, 10 … 90, 93, 95, 97, 98, 100) or a regular one (00, 10 … 100) from one HEX, several colors side by side with the grey, lightness difference from the grey, white/black text contrast per step, readable text steps, light/dark preview, optional Display P3 gamut badges. "States from primary/secondary" generates success, warning and error in harmony with your brand colors.
-- **Semantic tokens**: background, text, border and other roles mapped onto scale steps, in light and dark mode.
 - **dBlank** (optional, switch on "dBlank features" in the sidebar): the four dBlank palettes with their `scheme-*` variables and contrast.
 
 ### Palette
@@ -35,19 +34,21 @@ The page is organised as a sidebar with one view per tool. Most views have a **S
 
 ### Check and use
 - **Contrast**: pick text and background, then move lightness until the pair passes AA or AAA.
-- **Mockup**: the palette applied to a sample interface and poster.
+- **Mockup**: four typical e-commerce sections (editorial intro, product banner, products on a color section, featured product) colored with either the **Palette generator** or **My scale**. The accent is kept for small details, as in real interfaces.
 - **Color blindness**: protanopia, deuteranopia, tritanopia and achromatopsia simulations, with pairs that become hard to tell apart.
 - **Targets and readability**: minimum touch target sizes and line length.
 - **WCAG for designers**: the WCAG 2.2 criteria that depend on design decisions, AA by default with an AAA toggle, linked to the W3C pages.
 
 ### Typography and layout
-- **Fluid scale**: fluid type and spacing scales with `clamp()` for CSS and one mode per breakpoint for Figma. Spacing snaps to a 2px grid by default, so values are never odd.
+- **Fluid scale**: a fluid type scale from the smallest to the largest screen, with a dropdown of classic ratios, Google Fonts preview, heading weight, Display / Heading / Body groups and px or rem units. Steps never invert (a smaller step never becomes larger than the next one). CSS output as `clamp()`, `calc()` with media queries, or stepped per breakpoint; one Figma mode per breakpoint.
+- **Fluid space**: spacing tokens per breakpoint, snapped to a 2px grid by default so values are never odd.
 - **Fluid grid**: columns, gutters and margins per breakpoint, with preview, CSS and Figma layout grids.
 - **Ratios**: solve `A : B = C : D`, simplify ratios and find the nearest standard format.
 - **Radii, shadows and borders**: token scales with light and dark previews.
 
 ### Export
 - **All tokens**: colors, typography, spacing, grid, radii, shadows and borders in one CSS or JSON export.
+- **Semantic tokens**: background, text, border and other roles mapped onto scale steps, in light and dark mode.
 - The Scale view also copies HEX, CSS variables, JSON or SVG, and downloads **Figma variables** (`Light.tokens.json` / `Dark.tokens.json`) ready to import.
 
 ### Everywhere
@@ -61,7 +62,9 @@ The page is organised as a sidebar with one view per tool. Most views have a **S
 
 | Palette generator: Sanzo Wada source and its info panel | Fluid type scale |
 | --- | --- |
-| ![Palette generator with the Sanzo Wada dictionary](docs/palette-generator.png) | ![Fluid type scale with clamp() values per breakpoint](docs/fluid-type.png) |
+| ![Palette generator with the Sanzo Wada dictionary](docs/palette-generator.png) | ![Fluid type scale with ratio presets, units and CSS output](docs/fluid-type.png) |
+| **Mockup: four e-commerce sections** | |
+| ![Mockup with the palette applied to e-commerce sections](docs/mockup.png) | |
 
 ## Use it
 
