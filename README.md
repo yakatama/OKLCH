@@ -25,13 +25,12 @@ In dColor the HEX you type becomes the reference step (`brand-50` sits where `gr
 The page is organised as a sidebar with one view per tool. Most views have a **Settings** drawer and an **(i)** button that explains the method behind them.
 
 ### Scale
-- **Scale**: 20 steps (5 to 100) from one HEX, several colors side by side with the grey, lightness difference from the grey, white/black text contrast per step, readable text steps, light/dark preview, optional Display P3 gamut badges. "States from primary/secondary" generates success, warning and error in harmony with your brand colors.
+- **Scale**: the reference scale (00, 02, 03, 05, 07, 10 … 90, 93, 95, 97, 98, 100) or a regular one (00, 10 … 100) from one HEX, several colors side by side with the grey, lightness difference from the grey, white/black text contrast per step, readable text steps, light/dark preview, optional Display P3 gamut badges. "States from primary/secondary" generates success, warning and error in harmony with your brand colors.
 - **Semantic tokens**: background, text, border and other roles mapped onto scale steps, in light and dark mode.
 - **dBlank** (optional, switch on "dBlank features" in the sidebar): the four dBlank palettes with their `scheme-*` variables and contrast.
 
 ### Palette
-- **Generator**: generative palettes (spacebar to shuffle, lock the colors you like) plus curated sources: Sanzo Wada, Werner's Nomenclature, Nippon Colors, ColorBrewer, Pantone Color of the Year, Itten's color wheel and Hues (complementary, analogous, triad at equal lightness and chroma). Each source has an (i) panel with its history, how to use it on the web and where the data comes from. Variations, conversions and gradients live in the same view.
-- **From image**: drop a logo or photo and pick colors from it. The image never leaves the browser.
+- **Generator**: generative palettes (spacebar to shuffle, lock the colors you like) plus curated sources: Sanzo Wada, Werner's Nomenclature, Nippon Colors, ColorBrewer, Pantone Color of the Year, Itten's color wheel and Hues (complementary, analogous, triad at equal lightness and chroma). Each source has an (i) panel with its history, how to use it on the web and where the data comes from. "From image" is a source too: drop or paste a logo or photo and its colors become the palette (the image never leaves the browser). The generative source has "Use primary" / "Use secondary", a Chroma slider (Auto picks vivid, balanced or soft; any other value recolors the current palette live) and a row of harmonies you can lock so Generate only uses those. Variations, conversions and gradients live in the same view.
 - **Saved palettes**: a local library per client or project (save straight from the Generator with "Save to palettes"), with `.ase` export (Illustrator, Photoshop, InDesign), PNG and JSON backup.
 
 ### Check and use
@@ -42,7 +41,7 @@ The page is organised as a sidebar with one view per tool. Most views have a **S
 - **WCAG for designers**: the WCAG 2.2 criteria that depend on design decisions, AA by default with an AAA toggle, linked to the W3C pages.
 
 ### Typography and layout
-- **Fluid scale**: fluid type and spacing scales with `clamp()` for CSS and one mode per breakpoint for Figma.
+- **Fluid scale**: fluid type and spacing scales with `clamp()` for CSS and one mode per breakpoint for Figma. Spacing snaps to a 2px grid by default, so values are never odd.
 - **Fluid grid**: columns, gutters and margins per breakpoint, with preview, CSS and Figma layout grids.
 - **Ratios**: solve `A : B = C : D`, simplify ratios and find the nearest standard format.
 - **Radii, shadows and borders**: token scales with light and dark previews.
