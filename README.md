@@ -30,9 +30,9 @@ The page is organised as a sidebar with one view per tool. Most views have a **S
 - **dBlank** (optional, switch on "dBlank features" in the sidebar): the four dBlank palettes with their `scheme-*` variables and contrast.
 
 ### Palette
-- **Generator**: generative palettes (spacebar to shuffle, lock the colors you like) plus curated sources: Sanzo Wada, Werner's Nomenclature, Nippon Colors, ColorBrewer, Pantone Color of the Year, Itten's color wheel and hue-based tints (complementary, analogous, triad at equal lightness and chroma). Variations, conversions and gradients live in the same view.
+- **Generator**: generative palettes (spacebar to shuffle, lock the colors you like) plus curated sources: Sanzo Wada, Werner's Nomenclature, Nippon Colors, ColorBrewer, Pantone Color of the Year, Itten's color wheel and Hues (complementary, analogous, triad at equal lightness and chroma). Each source has an (i) panel with its history, how to use it on the web and where the data comes from. Variations, conversions and gradients live in the same view.
 - **From image**: drop a logo or photo and pick colors from it. The image never leaves the browser.
-- **Saved palettes**: a local library per client or project, with `.ase` export (Illustrator, Photoshop, InDesign), PNG and JSON backup.
+- **Saved palettes**: a local library per client or project (save straight from the Generator with "Save to palettes"), with `.ase` export (Illustrator, Photoshop, InDesign), PNG and JSON backup.
 
 ### Check and use
 - **Contrast**: pick text and background, then move lightness until the pair passes AA or AAA.
@@ -53,13 +53,14 @@ The page is organised as a sidebar with one view per tool. Most views have a **S
 
 ### Everywhere
 - **8 UI languages**: English, Italiano, Español, Français, Deutsch, Português, 中文, 日本語.
+- **Built-in Guide** in every UI language, plus (i) buttons that explain the method behind each tool.
 - **Light, dark or system theme.**
 - **Copy link**: a URL that reopens the page with your colors and settings, handy as a bookmark.
 - **Works offline**: everything is inline in one file. Save `scala-oklch.html` anywhere and open it, even without a connection.
 
 ## Screenshots
 
-| Palette generator (Sanzo Wada source) | Fluid type scale |
+| Palette generator: Sanzo Wada source and its info panel | Fluid type scale |
 | --- | --- |
 | ![Palette generator with the Sanzo Wada dictionary](docs/palette-generator.png) | ![Fluid type scale with clamp() values per breakpoint](docs/fluid-type.png) |
 

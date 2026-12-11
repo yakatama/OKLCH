@@ -1,5 +1,5 @@
 // Service worker: mette in cache la pagina per l'uso offline (prima la rete, poi la cache)
-const CACHE = 'scala-oklch-v39';
+const CACHE = 'scala-oklch-v40';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
