@@ -88,7 +88,6 @@ index.html         redirects the GitHub Pages root to scala-oklch.html
 app/               installable PWA version (same page + manifest, service worker, icons)
 docs/              screenshots used in this README
 oklch.rtf          notes on the OKLCH method the scales are based on
-dblank/            dBlank design system page (colors read from the dBlank Figma variables)
 ```
 
 ## Data and credits
