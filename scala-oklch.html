@@ -216,11 +216,7 @@
   .hgroup h3 { font-size: 12.5px; font-weight: 600; margin: 0 0 6px; }
   .hgroup h3 span { color: var(--muted); font-weight: 400; margin-left: 6px; }
   .pal.hpal { height: 150px; }
-  /* un riquadro per colore, staccati tra loro */
-  .pal.hpal, #pgPal { gap: 10px; border: 0; border-radius: 0; overflow: visible; }
-  #pgPal .pcol { border-radius: var(--r-lg); overflow: hidden; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent); }
-  .pal.hpal .pcol { border-radius: var(--r-lg); overflow: hidden; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent); }
-  @media (max-width: 640px) { .pal.hpal, #pgPal { gap: 6px; } }
+  /* palette attaccate: un'unica striscia senza gap (2026-12-14) */
   .gb, .gnote { display: none !important; }
   .show-gamut .gb { display: inline-block !important; }
   .show-gamut .gnote { display: inline !important; }
