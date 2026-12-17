@@ -4,7 +4,7 @@
 
 Type a HEX and dColor turns it into a 20‑step [OKLCH](https://oklch.com) scale, ready to sit next to your grey scale in Figma. Around that core it bundles the small tools a UI designer reaches for every day: palettes, contrast checks, dark mode, fluid type and spacing, grids, and token export.
 
-### ▶ [Open dColor](https://yakatama.github.io/OKLCH/scala-oklch.html)
+### ▶ [Open dColor](https://yakatama.github.io/OKLCH/dcolor.html)
 
 [![Support dColor on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20dColor-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yakatama)
 
@@ -59,7 +59,7 @@ The page is organised as a sidebar with one view per tool, grouped into **Color*
 - **Built-in Guide** in every UI language, plus (i) buttons that explain the method behind each tool.
 - **Light, dark or system theme.**
 - **Copy link**: a URL that reopens the page with your colors and settings, handy as a bookmark.
-- **Works offline**: everything is inline in one file. Save `scala-oklch.html` anywhere and open it, even without a connection.
+- **Works offline**: everything is inline in one file. Save `dcolor.html` anywhere and open it, even without a connection.
 
 ## Screenshots
 
@@ -73,8 +73,8 @@ The page is organised as a sidebar with one view per tool, grouped into **Color*
 
 | How | What to do |
 | --- | --- |
-| Online | Open **https://yakatama.github.io/OKLCH/scala-oklch.html** and bookmark it. |
-| Offline | Download [`scala-oklch.html`](scala-oklch.html) and open it in any modern browser. |
+| Online | Open **https://yakatama.github.io/OKLCH/dcolor.html** and bookmark it. |
+| Offline | Download [`dcolor.html`](dcolor.html) and open it in any modern browser. |
 | As an app | The [`app/`](app/) folder is an installable PWA version (manifest + service worker). Open [the PWA](https://yakatama.github.io/OKLCH/app/) and use **Install** (or your browser's install button). |
 
 dColor stores your settings and saved palettes in the browser's `localStorage`. Nothing is sent to a server. Back up the **Saved palettes** library as JSON from time to time.
@@ -86,8 +86,9 @@ A Figma plugin version of dColor (the same page running inside Figma, writing va
 ## Repository
 
 ```
-scala-oklch.html   the whole app: HTML, CSS and JavaScript in one file
-index.html         redirects the GitHub Pages root to scala-oklch.html
+dcolor.html        the whole app: HTML, CSS and JavaScript in one file
+index.html         redirects the GitHub Pages root to dcolor.html
+scala-oklch.html   old name: redirects to dcolor.html (keeps bookmarks, share links and local saved data)
 app/               installable PWA version (same page + manifest, service worker, icons)
 docs/              screenshots used in this README
 oklch.rtf          notes on the OKLCH method the scales are based on
