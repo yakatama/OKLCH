@@ -11,6 +11,8 @@ No install, no account, no build step. Every tool runs entirely in your browser 
 | **dColor** | Perceptual OKLCH color scales from one HEX, palettes, contrast checks (WCAG 2 and APCA), dark mode, Figma color variables | [dcolor.html](https://yakatama.github.io/dTools/dcolor.html) |
 | **dScale** | Fluid type and spacing scales, grids, ratios, radii, shadows and motion tokens, with CSS and Figma export | [dscale.html](https://yakatama.github.io/dTools/dscale.html) |
 
+![The dTools home page with dColor and dScale](docs/dtools-home.png)
+
 [![Support dTools on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20dTools-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yakatama)
 
 ---
@@ -19,7 +21,9 @@ No install, no account, no build step. Every tool runs entirely in your browser 
 
 Type a HEX and dColor turns it into a 20‑step [OKLCH](https://oklch.com) scale, ready to sit next to your grey scale in Figma. Around that core it bundles the color tools a UI designer reaches for every day: palettes, contrast checks, dark mode and token export.
 
-![The Scale view: a HEX becomes a 20-step OKLCH scale, next to the grey scale](docs/scale.png)
+| Home | Scale |
+| --- | --- |
+| ![dColor Home with the animated background and links to every tool](docs/dcolor-home.png) | ![The Scale view: a HEX becomes a 20-step OKLCH scale, next to the grey scale](docs/scale.png) |
 
 ### Why OKLCH
 
@@ -53,11 +57,13 @@ The page is organised as a sidebar with one view per tool, grouped into **Color*
 - **Semantic tokens**: background, text, border and other roles mapped onto scale steps, in light and dark mode.
 - The Scale view also copies HEX, CSS variables, JSON or SVG, and downloads **Figma variables** (`Light.tokens.json` / `Dark.tokens.json`) ready to import.
 
-![Palette generator with the Sanzo Wada dictionary](docs/palette-generator.png)
+| Palette generator | Contrast: WCAG 2 and APCA |
+| --- | --- |
+| ![Palette generator with its sources, harmonies and variations](docs/palette-generator.png) | ![Contrast checker with the WCAG 2 ratio and APCA Lc side by side](docs/contrast.png) |
 
 ## dScale
 
-dScale holds the typography and layout tools: everything you need to size type, space and grids fluidly between the smallest and the largest screen.
+dScale holds the typography and layout tools: everything you need to size type, space and grids fluidly between the smallest and the largest screen. It uses the same shell as dColor (sidebar, Settings drawer, (i) buttons, Guide, 8 languages, light and dark theme), and its settings are kept separately from dColor's.
 
 - **Fluid scale**: a fluid type scale with a dropdown of classic ratios, Google Fonts preview, heading weight, Display / Heading / Body groups and px or rem units. Steps never invert (a smaller step never becomes larger than the next one). CSS output as `clamp()`, `calc()` with media queries, or stepped per breakpoint; one Figma mode per breakpoint.
 - **Fluid space**: spacing tokens per breakpoint, snapped to a 2px grid by default so values are never odd.
@@ -68,7 +74,11 @@ dScale holds the typography and layout tools: everything you need to size type, 
 - **All tokens**: typography, spacing, grid, radii, shadows, borders and motion in one CSS or JSON export.
 - A **Home** page with an animated column background (with a pause button) and a built-in **Guide**.
 
-![Fluid type scale with ratio presets, units and CSS output](docs/fluid-type.png)
+| Home | Fluid type scale |
+| --- | --- |
+| ![dScale Home with the animated column background](docs/dscale-home.png) | ![Fluid type scale with ratio presets, units and CSS output](docs/fluid-type.png) |
+| **Fluid grid** | **Radii, shadows and borders (dark theme)** |
+| ![Fluid grid with columns, gutters and margins per breakpoint and a live preview](docs/fluid-grid.png) | ![Radii, shadows and borders previewed on light and dark backgrounds](docs/radii-shadows.png) |
 
 ## In every tool
 
