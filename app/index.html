@@ -526,6 +526,12 @@
   .side-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 8px 10px; }
   .side .side-close { display: none; }
   .snav { display: flex; flex-direction: column; gap: 1px; }
+  .sgroup-acc { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; border-radius: var(--r); background: none; font-family: inherit; text-align: left; cursor: pointer; padding-left: 8px; height: auto; }
+  .sgroup-acc:hover { color: var(--text); background: none; border: 0; }
+  .sgroup-acc .sg-arrow { flex: none; transition: transform .15s ease; }
+  .sgroup-acc[aria-expanded="true"] .sg-arrow { transform: rotate(90deg); }
+  .sacc { display: flex; flex-direction: column; gap: 1px; }
+  .sacc[hidden] { display: none; }
   .sgroup { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 14px 10px 6px; }
   .sitem { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: var(--r);
     background: none; color: var(--muted); font: inherit; font-size: 13.5px; text-decoration: none; text-align: left; cursor: pointer; }
@@ -542,6 +548,7 @@
   .side-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; }
   .prefs { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 2px; }
   .prefs .seg { display: flex; width: 100%; }
+  .ver { padding: 8px 2px 0; font-size: 10.5px; letter-spacing: .02em; color: var(--muted); opacity: .7; text-align: center; }
   .prefs { padding-left: 0; padding-right: 0; }
   .prefs .seg button { flex: 1 1 auto; min-width: 0; height: 30px; font-size: 12px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
   .prefs .seg button + button { border-left: 1px solid var(--line); }
@@ -554,6 +561,33 @@
   .scrim[hidden] { display: none; }
 
   .main { min-width: 0; transition: padding-right .2s ease; }
+
+  /* Home: sfondo "Pennellata" (linee affusolate nei colori del logo, canvas) */
+  .view[data-view="home"] { position: relative; }
+  .home-bg { position: fixed; top: 0; bottom: 0; left: var(--side); right: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #fff; }
+  .home-bg canvas { position: absolute; top: -80px; left: -80px; width: calc(100% + 160px); height: calc(100% + 160px); display: block; filter: blur(32px); mix-blend-mode: multiply; }
+  :root[data-theme="dark"] .home-bg canvas { mix-blend-mode: screen; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .home-bg canvas { mix-blend-mode: screen; } }
+  :root[data-theme="dark"] .home-bg { background: var(--bg); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .home-bg { background: var(--bg); } }
+  @media (max-width: 860px) { .home-bg { left: 0; } }
+  .home { position: relative; z-index: 1; min-height: calc(100vh - 100px); padding: 6vh 0 0; gap: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .home h1 { margin: 0; font-size: clamp(64px, 11vw, 152px); line-height: .95; font-weight: 800; letter-spacing: -0.05em; color: var(--text); }
+  .home p { margin: 24px 0 0; max-width: 46ch; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.55; color: var(--muted); text-wrap: balance; }
+  @media (max-width: 860px) { .home { min-height: calc(100vh - 140px); } }
+  .hcards { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 56px; width: 100%; text-align: left; }
+  .hcard { padding: 20px 20px 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: color-mix(in srgb, var(--panel) 72%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .hcard .hc-ico { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-lg); color: #fff;
+    background: conic-gradient(#9747FF, #172FD3, #C450FA, #AEB8FA, #9747FF); background: conic-gradient(in oklab, #9747FF, #172FD3, #C450FA, #AEB8FA, #9747FF); }
+  .hcard h2 { margin: 14px 0 8px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+  .hcard a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line);
+    font-size: 13.5px; color: var(--muted); text-decoration: none; }
+  .hcard a::after { content: '→'; opacity: 0; transform: translateX(-4px); transition: opacity .15s, transform .15s; }
+  .hcard a:hover, .hcard a:focus-visible { color: var(--text); }
+  .hcard a:hover::after, .hcard a:focus-visible::after { opacity: 1; transform: none; }
+  @media (max-width: 1180px) { .hcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .hcards { grid-template-columns: 1fr; } }
   .views { max-width: 1240px; margin: 0 auto; padding: 28px 32px 72px; }
   .view[hidden] { display: none; }
   .vhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
@@ -1017,19 +1051,21 @@
 <div class="shell">
 <aside class="side" id="side" aria-label="Menu">
   <div class="side-top">
-    <a class="brandmark" href="#" data-view="scale" aria-label="dColor"><span class="logo" aria-hidden="true"></span>dColor</a>
+    <a class="brandmark" href="#" data-view="home" aria-label="dColor"><span class="logo" aria-hidden="true"></span>dColor</a>
     <button type="button" class="iconbtn side-close" id="sideClose" aria-label="Chiudi menu"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <nav class="snav" aria-label="Sezioni">
-    <div class="sgroup">Scala</div>
+    <button type="button" class="sgroup sgroup-acc" data-acc="color" data-acc-default="1" aria-expanded="true" aria-controls="sacc-color"><svg class="sg-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span>Colore</span></button>
+    <div class="sacc" id="sacc-color" data-acc-body="color">
     <a href="#" class="sitem" data-view="scale"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 7.5h16M4 12h16M4 16.5h16"/></svg><span>Scala</span></a>
     <a href="#" class="sitem" data-view="dblank" data-dblank><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>dBlank</span></a>
-    <div class="sgroup">Palette</div>
     <a href="#" class="sitem" data-view="palette"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/></svg><span>Generatore</span></a>
     <a href="#" class="sitem" data-view="tints" hidden><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l7.4 4.2M12 12l-7.4 4.2"/></svg><span>Tinte</span></a>
     <a href="#" class="sitem" data-view="image" hidden><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></svg><span>Da immagine</span></a>
     <a href="#" class="sitem" data-view="library"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg><span>Palette salvate</span></a>
-    <div class="sgroup">Verifica e uso</div>
+    </div>
+    <button type="button" class="sgroup sgroup-acc" data-acc="check" aria-expanded="false" aria-controls="sacc-check"><svg class="sg-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span>Verifica e uso</span></button>
+    <div class="sacc" id="sacc-check" data-acc-body="check" hidden>
     <a href="#" class="sitem" data-view="contrast"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg><span>Contrasto</span></a>
     <a href="#" class="sitem" data-view="mockup"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg><span>Mockup</span></a>
     <!-- "Badge e prezzi" nascosto (2026-12-02): per riattivarlo togli hidden qui sotto -->
@@ -1037,7 +1073,9 @@
     <a href="#" class="sitem" data-view="cvd"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Daltonismo</span></a>
     <a href="#" class="sitem" data-view="a11y"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg><span>Target e leggibilità</span></a>
     <a href="#" class="sitem" data-view="wcag"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.3-7.5 9.5-4.3-1.2-7.5-5-7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg><span>WCAG per designer</span></a>
-    <div class="sgroup">Tipografia e layout</div>
+    </div>
+    <button type="button" class="sgroup sgroup-acc" data-acc="layout" aria-expanded="false" aria-controls="sacc-layout"><svg class="sg-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span>Tipografia e layout</span></button>
+    <div class="sacc" id="sacc-layout" data-acc-body="layout" hidden>
     <a href="#" class="sitem" data-view="type"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h10v2M9 5v14M7 19h4"/><path d="M14 12v-1.5h6V12M17 10.5V19M15.5 19h3"/></svg><span>Scala fluida</span></a>
     <a href="#" class="sitem" data-view="space"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="17" rx="1.5"/><rect x="14.5" y="3.5" width="6" height="17" rx="1.5"/><path d="M11 12h2M11 9.5l-1 2.5 1 2.5M13 9.5l1 2.5-1 2.5"/></svg><span>Spazi fluidi</span></a>
     <a href="#" class="sitem" data-view="grid"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M12 4v16M16 4v16"/></svg><span>Griglia fluida</span></a>
@@ -1045,9 +1083,12 @@
     <a href="#" class="sitem" data-view="crop" hidden><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg><span>Ritaglio e area sicura</span></a>
     <a href="#" class="sitem" data-view="images" hidden><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><span>Immagini prodotto</span></a>
     <a href="#" class="sitem" data-view="shapes"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10a6 6 0 0 1 6-6h10"/><rect x="9" y="9" width="11" height="11" rx="2"/></svg><span>Raggi, ombre e bordi</span></a>
-    <div class="sgroup">Export</div>
+    </div>
+    <button type="button" class="sgroup sgroup-acc" data-acc="export" aria-expanded="false" aria-controls="sacc-export"><svg class="sg-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span>Export</span></button>
+    <div class="sacc" id="sacc-export" data-acc-body="export" hidden>
     <a href="#" class="sitem" data-view="export"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Tutti i token</span></a>
     <a href="#" class="sitem" data-view="semantic"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.2 6.2a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/></svg><span>Token semantici</span></a>
+    </div>
   </nav>
   <div class="side-foot">
     <a href="#" class="sitem" data-view="guide"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span>Guida</span></a>
@@ -1065,6 +1106,7 @@
       <button type="button" data-uitheme="dark"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z"/></svg><span>Scuro</span></button>
     </div>
     </div>
+    <div class="ver" data-notr>ver. 0.2</div>
   </div>
 </aside>
 <div class="scrim" id="scrim" hidden></div>
@@ -1084,10 +1126,23 @@
 <div class="main" id="top">
   <header class="mbar">
     <button type="button" class="iconbtn" id="sideOpen" aria-label="Apri menu" aria-controls="side" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="brandmark" href="#" data-view="scale" aria-label="dColor"><span class="logo" aria-hidden="true"></span>dColor</a>
+    <a class="brandmark" href="#" data-view="home" aria-label="dColor"><span class="logo" aria-hidden="true"></span>dColor</a>
     <span class="mbar-title" id="mbarTitle"></span>
   </header>
   <main class="views">
+  <section class="view" data-view="home" id="view-home" hidden>
+    <div class="home-bg" aria-hidden="true"><canvas id="homeCanvas"></canvas></div>
+    <div class="home">
+      <h1>dColor</h1>
+      <p>Strumenti per designer per colore, tipografia e layout: scale OKLCH da un HEX, palette, contrasti WCAG, testo e spazi fluidi, pronti per Figma. Funziona anche offline.</p>
+      <nav class="hcards" aria-label="Strumenti">
+        <section class="hcard"><span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 7.5h16M4 12h16M4 16.5h16"/></svg></span><h2>Colore</h2><a href="#" data-view="scale">Scala</a><a href="#" data-view="palette">Generatore</a><a href="#" data-view="library">Palette salvate</a></section>
+        <section class="hcard"><span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></span><h2>Verifica e uso</h2><a href="#" data-view="contrast">Contrasto</a><a href="#" data-view="mockup">Mockup</a><a href="#" data-view="cvd">Daltonismo</a><a href="#" data-view="a11y">Target e leggibilità</a><a href="#" data-view="wcag">WCAG per designer</a></section>
+        <section class="hcard"><span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h10v2M9 5v14M7 19h4"/><path d="M14 12v-1.5h6V12M17 10.5V19M15.5 19h3"/></svg></span><h2>Tipografia e layout</h2><a href="#" data-view="type">Scala fluida</a><a href="#" data-view="space">Spazi fluidi</a><a href="#" data-view="grid">Griglia fluida</a><a href="#" data-view="ratio">Proporzioni</a><a href="#" data-view="shapes">Raggi, ombre e bordi</a></section>
+        <section class="hcard"><span class="hc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><h2>Export</h2><a href="#" data-view="export">Tutti i token</a><a href="#" data-view="semantic">Token semantici</a><a href="#" data-view="guide">Guida</a></section>
+      </nav>
+    </div>
+  </section>
   <section class="view" data-view="scale" id="view-scale" hidden>
     <header class="vhead">
       <div class="vtitle">
@@ -4130,7 +4185,7 @@ window.ShareState = (function () {
     views.forEach(v => { v.hidden = v.dataset.view !== k; });
     document.querySelectorAll('.sitem[data-view]').forEach(a => { if (a.dataset.view === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const t = document.querySelector(`.view[data-view="${k}"] h1`);
-    $('mbarTitle').textContent = t ? t.textContent : '';
+    $('mbarTitle').textContent = t && k !== 'home' ? t.textContent : '';
     try { localStorage.setItem(KEY, k); } catch (e) {}
     // il drawer resta aperto passando a una vista che ha impostazioni, altrimenti si chiude (e si riapre tornando)
     openDrawer(drawerWanted && !!setFor(k) && !changed, false);
@@ -4179,12 +4234,32 @@ window.ShareState = (function () {
     drawer.querySelector('.drawer-body').scrollTo({ top: 0, behavior: 'smooth' });
   }
   $('infoClose').addEventListener('click', () => { infoOn = false; $('infoSec').hidden = true; if (!setFor(cur)) openDrawer(false, false); });
+  // gruppi della sidebar ad accordion: aperti/chiusi restano ricordati finché non li cambi
+  const AKEY = 'dcolor-side-acc';
+  let acc = {};
+  try { acc = JSON.parse(localStorage.getItem(AKEY) || '{}') || {}; } catch (e) {}
+  function setAcc(k, open, remember) {
+    const b = document.querySelector(`.sgroup-acc[data-acc="${k}"]`), d = document.querySelector(`[data-acc-body="${k}"]`);
+    if (!b || !d) return;
+    b.setAttribute('aria-expanded', String(open)); d.hidden = !open;
+    if (remember) { acc[k] = open ? 1 : 0; try { localStorage.setItem(AKEY, JSON.stringify(acc)); } catch (e) {} }
+  }
+  document.querySelectorAll('.sgroup-acc').forEach(b => {
+    const v = acc[b.dataset.acc];
+    setAcc(b.dataset.acc, v === 1 || (v === undefined && b.dataset.accDefault === '1'), false);   // Colore è aperto al primo avvio
+    b.addEventListener('click', () => setAcc(b.dataset.acc, b.getAttribute('aria-expanded') !== 'true', true));
+  });
+  document.addEventListener('viewchange', e => {
+    const it = document.querySelector(`.sacc .sitem[data-view="${e.detail.view}"]`);
+    if (it) { const d = it.closest('.sacc'); if (d.hidden) setAcc(d.dataset.accBody, true, true); }
+  });
   window.dView = { show, current: () => cur, openSettings: () => openDrawer(true, true), openInfo };
-  let start = 'scale';
-  try { start = localStorage.getItem(KEY) || 'scale'; } catch (e) {}
+  // al primo avvio si apre la Home; poi si riapre l'ultima vista usata
+  let start = 'home';
+  try { start = localStorage.getItem(KEY) || 'home'; } catch (e) {}
   if (start === 'image') { start = 'palette'; if (window.PaletteGen && window.PaletteGen.setSrc) window.PaletteGen.setSrc('image'); }
   // una vista nascosta nella sidebar non si riapre all'avvio
-  { const it = document.querySelector(`.sitem[data-view="${start}"]`); if (it && it.hidden) start = 'scale'; }
+  { const it = document.querySelector(`.sitem[data-view="${start}"]`); if (it && it.hidden) start = 'home'; }
   show(start, { keepScroll: true });
 })();
 </script>
@@ -7238,9 +7313,15 @@ window.dKit = (function () {
     Object.keys(T6).forEach(k => Object.keys(T6[k]).forEach(l => { if (X[l]) X[l][k] = T6[k][l]; })); }
   { const T7 = {"Stepped": {"es": "Por saltos", "fr": "Par paliers", "de": "Stufenweise", "pt": "Por degraus", "zh": "分级", "ja": "段階"}, "Fluid (clamp)": {"es": "Fluido (clamp)", "fr": "Fluide (clamp)", "de": "Fluid (clamp)", "pt": "Fluido (clamp)", "zh": "流式 (clamp)", "ja": "フルード (clamp)"}, "Stepped per breakpoint": {"es": "Por saltos en cada breakpoint", "fr": "Par paliers à chaque breakpoint", "de": "Stufenweise pro Breakpoint", "pt": "Por degraus em cada breakpoint", "zh": "按断点分级", "ja": "ブレークポイントごとの段階"}, "Space CSS format": {"es": "Formato CSS de los espacios", "fr": "Format CSS des espacements", "de": "CSS-Format der Abstände", "pt": "Formato CSS dos espaços", "zh": "间距的 CSS 格式", "ja": "スペースのCSS形式"}, "Copy stepped CSS": {"es": "Copiar CSS por saltos", "fr": "Copier le CSS par paliers", "de": "Stufen-CSS kopieren", "pt": "Copiar CSS por degraus", "zh": "复制分级 CSS", "ja": "段階のCSSをコピー"}, "stepped (@media)": {"es": "por saltos (@media)", "fr": "par paliers (@media)", "de": "stufenweise (@media)", "pt": "por degraus (@media)", "zh": "分级 (@media)", "ja": "段階 (@media)"}, "CSS copied: fixed values per breakpoint with media queries": {"es": "CSS copiado: valores fijos por breakpoint con media queries", "fr": "CSS copié : valeurs fixes par breakpoint avec media queries", "de": "CSS kopiert: feste Werte pro Breakpoint mit Media Queries", "pt": "CSS copiado: valores fixos por breakpoint com media queries", "zh": "已复制 CSS：每个断点固定值，使用媒体查询", "ja": "CSSをコピー：ブレークポイントごとの固定値とメディアクエリ"}, "Unit": {"es": "Unidad", "fr": "Unité", "de": "Einheit", "pt": "Unidade", "zh": "单位", "ja": "単位"}, "CSS unit": {"es": "Unidad del CSS", "fr": "Unité du CSS", "de": "CSS-Einheit", "pt": "Unidade do CSS", "zh": "CSS 单位", "ja": "CSSの単位"}, "CSS in px": {"es": "CSS en px", "fr": "CSS en px", "de": "CSS in px", "pt": "CSS em px", "zh": "CSS 使用 px", "ja": "CSSはpx"}, "Groups": {"es": "Grupos", "fr": "Groupes", "de": "Gruppen", "pt": "Grupos", "zh": "分组", "ja": "グループ"}, "Copy groups CSS": {"es": "Copiar CSS de grupos", "fr": "Copier le CSS des groupes", "de": "Gruppen-CSS kopieren", "pt": "Copiar CSS dos grupos", "zh": "复制分组 CSS", "ja": "グループのCSSをコピー"}, "Groups CSS copied": {"es": "CSS de grupos copiado", "fr": "CSS des groupes copié", "de": "Gruppen-CSS kopiert", "pt": "CSS dos grupos copiado", "zh": "已复制分组 CSS", "ja": "グループのCSSをコピーしました"}, "base step (px)": {"es": "paso base (px)", "fr": "pas de base (px)", "de": "Basisstufe (px)", "pt": "passo base (px)", "zh": "基准级 (px)", "ja": "基準ステップ (px)"}, "ratio": {"es": "proporción", "fr": "rapport", "de": "Verhältnis", "pt": "proporção", "zh": "比例", "ja": "比率"}, "fluid scale groups": {"es": "grupos de la escala fluida", "fr": "groupes de l'échelle fluide", "de": "Gruppen der fluiden Skala", "pt": "grupos da escala fluida", "zh": "流式字号分组", "ja": "フルードスケールのグループ"}, "Three groups, each with its own scale: px is the group's base step (Display XS, Heading h6, Body M) and the ratio builds up from it. The large screen can't be smaller than the small one.": {"es": "Tres grupos, cada uno con su escala: px es el paso base del grupo (Display XS, Heading h6, Body M) y la proporción sube a partir de él. La pantalla grande no puede ser más pequeña que la pequeña.", "fr": "Trois groupes, chacun avec son échelle : px est le pas de base du groupe (Display XS, Heading h6, Body M) et le rapport monte à partir de lui. Le grand écran ne peut pas être plus petit que le petit.", "de": "Drei Gruppen mit je eigener Skala: px ist die Basisstufe der Gruppe (Display XS, Heading h6, Body M), das Verhältnis baut darauf auf. Der große Bildschirm kann nicht kleiner sein als der kleine.", "pt": "Três grupos, cada um com sua escala: px é o passo base do grupo (Display XS, Heading h6, Body M) e a proporção sobe a partir dele. A tela grande não pode ser menor que a pequena.", "zh": "三个分组，各有自己的字号比例：px 是该组的基准级（Display XS、Heading h6、Body M），比例从它向上递增。大屏不能小于小屏。", "ja": "3つのグループがそれぞれ独自のスケールを持ちます。px はグループの基準ステップ（Display XS、Heading h6、Body M）で、比率でそこから大きくなります。大画面は小画面より小さくできません。"}};
     Object.keys(T7).forEach(k => Object.keys(T7[k]).forEach(l => { if (X[l]) X[l][k] = T7[k][l]; })); }
+  { const T8 = {"Tools": {"es": "Herramientas", "fr": "Outils", "de": "Werkzeuge", "pt": "Ferramentas", "zh": "工具", "ja": "ツール"}, "Color, type and layout tools for designers: OKLCH scales from a HEX, palettes, WCAG contrast, fluid type and space, ready for Figma. Works offline too.": {"es": "Herramientas de color, tipografía y layout para diseñadores: escalas OKLCH desde un HEX, paletas, contraste WCAG, tipografía y espacios fluidos, listos para Figma. También funciona sin conexión.", "fr": "Outils de couleur, de typographie et de mise en page pour designers : échelles OKLCH à partir d'un HEX, palettes, contraste WCAG, typographie et espacements fluides, prêts pour Figma. Fonctionne aussi hors ligne.", "de": "Farb-, Typo- und Layout-Werkzeuge für Designer: OKLCH-Skalen aus einem HEX, Paletten, WCAG-Kontrast, fluide Schrift und Abstände, bereit für Figma. Funktioniert auch offline.", "pt": "Ferramentas de cor, tipografia e layout para designers: escalas OKLCH a partir de um HEX, paletas, contraste WCAG, tipografia e espaçamentos fluidos, prontos para o Figma. Também funciona offline.", "zh": "面向设计师的色彩、字体与布局工具：从一个 HEX 生成 OKLCH 色阶、调色板、WCAG 对比度、流式字号与间距，可直接用于 Figma。离线也能使用。", "ja": "デザイナーのための色・タイポグラフィ・レイアウトツール。HEXからOKLCHスケール、パレット、WCAGコントラスト、流動的な文字サイズと余白をつくり、そのままFigmaへ。オフラインでも使えます。"}};
+    Object.keys(T8).forEach(k => Object.keys(T8[k]).forEach(l => { if (X[l]) X[l][k] = T8[k][l]; })); }
   const XL = X[lang] || null;
 
   const D = {
+    "Home": "Home",
+    "Colore": "Color",
+    "Strumenti": "Tools",
+    "Strumenti per designer per colore, tipografia e layout: scale OKLCH da un HEX, palette, contrasti WCAG, testo e spazi fluidi, pronti per Figma. Funziona anche offline.": "Color, type and layout tools for designers: OKLCH scales from a HEX, palettes, WCAG contrast, fluid type and space, ready for Figma. Works offline too.",
     'Personalizzato…': 'Custom…', 'Rapporto personalizzato': 'Custom ratio', 'Peso testo': 'Body weight', 'Font titoli': 'Heading font', 'Uguale al testo': 'Same as body', 'Nome del font dei titoli': 'Heading font name', 'es. Playfair Display': 'e.g. Playfair Display',
     'Varianti della palette qui sopra: clic su un colore per copiarlo.': 'Variants of the palette above: click a color to copy it.',
     'I colori della palette in tutti i formati: clic su un valore per copiarlo.': 'The palette colors in every format: click a value to copy it.',
@@ -7763,6 +7844,8 @@ window.dKit = (function () {
     return m[1] + out + m[3];
   }
   window.tr = tr;
+  // voce Home della sidebar: "Home" in inglese è anche una categoria del mockup e-commerce, quindi ha le sue traduzioni
+  { const h = document.getElementById('homeLabel'), HL = { es: 'Inicio', fr: 'Accueil', de: 'Start', pt: 'Início', zh: '首页', ja: 'ホーム' }; if (h && HL[lang]) h.textContent = HL[lang]; }
   // le viste già disegnate prima del traduttore vengono ridisegnate (testi composti e con <b>)
   if (lang !== 'it' && lang !== 'en') setTimeout(() => { try { const v = window.dView && window.dView.current(); if (v) document.dispatchEvent(new CustomEvent('viewchange', { detail: { view: v } })); } catch (e) {} }, 0);
   // per gli script: 'it' oppure 'en' (le altre lingue partono dai testi inglesi)
@@ -7817,6 +7900,56 @@ window.dKit = (function () {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (window.__dcolorRelaunch) window.__dcolorRelaunch(); else location.reload();
   });
+})();
+</script>
+<script>
+/* Home: animazione "Nebbia" (Pennellata 6 sfumata: linee fino a 46 px, canvas a metà risoluzione sfocato via CSS). Gira solo quando la Home è visibile; con prefers-reduced-motion resta un fotogramma fermo. */
+(() => {
+  const cv = document.getElementById('homeCanvas'), view = document.getElementById('view-home');
+  if (!cv || !view) return;
+  const ctx = cv.getContext('2d'), root = document.documentElement;
+  const C = ['#9747FF', '#172FD3', '#C450FA', '#AEB8FA'], RGB = C.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  const mqD = matchMedia('(prefers-color-scheme: dark)'), mqR = matchMedia('(prefers-reduced-motion: reduce)');
+  const isDark = () => root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && mqD.matches);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const pal = t => { t = ((t % 1) + 1) % 1 * 4; const i = Math.floor(t), f = t - i, a = RGB[i % 4], b = RGB[(i + 1) % 4]; return `rgb(${lerp(a[0], b[0], f) | 0},${lerp(a[1], b[1], f) | 0},${lerp(a[2], b[2], f) | 0})`; };
+  const P = new Uint8Array(512); { const p = [...Array(256).keys()]; let s = 1234567; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const gr = (h, x, y, z) => { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14 ? x : z); return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); };
+  const noise = (x, y, z) => { const X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255; x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z); const u = fade(x), v = fade(y), w = fade(z);
+    const A = P[X] + Y, AA = P[A] + Z, AB = P[A + 1] + Z, B = P[X + 1] + Y, BA = P[B] + Z, BB = P[B + 1] + Z;
+    return lerp(lerp(lerp(gr(P[AA], x, y, z), gr(P[BA], x - 1, y, z), u), lerp(gr(P[AB], x, y - 1, z), gr(P[BB], x - 1, y - 1, z), u), v),
+      lerp(lerp(gr(P[AA + 1], x, y, z - 1), gr(P[BA + 1], x - 1, y, z - 1), u), lerp(gr(P[AB + 1], x, y - 1, z - 1), gr(P[BB + 1], x - 1, y - 1, z - 1), u), v), w); };
+  const O = { n: 10, lw: 46, a: [.48, .61], speed: .22, spread: .34, amp: .5, freq: 1.4, twist: 1.1, wave: .9, p: 1.5 };
+  let W = 0, H = 0;
+  const size = () => { const r = cv.getBoundingClientRect(), d = .5; if (r.width === W && r.height === H) return; W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); };
+  const draw = t => {
+    if (!W || !H) return;
+    const dark = isDark(), t2 = t * O.speed; ctx.clearRect(0, 0, W, H); ctx.save(); ctx.translate(W / 2, H / 2);
+    const span = Math.hypot(W, H) * 1.1, x0 = -span / 2, step = Math.max(6, span / 220);
+    ctx.lineCap = 'round'; ctx.globalCompositeOperation = dark ? 'lighter' : 'multiply';
+    for (let i = 0; i < O.n; i++) { const f = i / (O.n - 1), env = Math.sin(f * Math.PI);
+      ctx.globalAlpha = (dark ? O.a[1] : O.a[0]) * (.25 + .75 * env); ctx.lineWidth = O.lw * (.35 + .65 * env); ctx.strokeStyle = pal(f * .75 + t2 * .02);
+      ctx.beginPath();
+      for (let x = x0; x <= -x0; x += step) { const nx = (x - x0) / span;
+        const y = (f - .5) * H * O.spread + noise(nx * O.freq + O.p, f * O.twist + O.p, t2 * .12) * H * O.amp + Math.sin(nx * 4 + t2 * .4 + f * 2 + O.p) * H * .045;
+        x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      ctx.stroke(); }
+    ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  };
+  let raf = 0; const t0 = performance.now() - 8000;
+  const visible = () => !view.hidden && !document.hidden;
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
+  const loop = now => { raf = 0; draw((now - t0) / 1000); if (!mqR.matches && visible()) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!visible()) return stop(); size(); if (mqR.matches) { stop(); draw(8); } else if (!raf) raf = requestAnimationFrame(loop); };
+  const still = () => { if (mqR.matches && visible()) draw(8); };
+  new MutationObserver(kick).observe(view, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(still).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  mqD.addEventListener('change', still);
+  mqR.addEventListener('change', kick);
+  document.addEventListener('visibilitychange', kick);
+  new ResizeObserver(() => { W = H = 0; kick(); }).observe(cv.parentElement);
+  kick();
 })();
 </script>
 </body>

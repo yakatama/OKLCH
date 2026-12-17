@@ -22,13 +22,16 @@ In dColor the HEX you type becomes the reference step (`brand-50` sits where `gr
 
 ## Features
 
-The page is organised as a sidebar with one view per tool. Most views have a **Settings** drawer and an **(i)** button that explains the method behind them.
+The page is organised as a sidebar with one view per tool, grouped into **Color**, **Check and use**, **Typography and layout** and **Export** (collapsible sections that remember whether they are open). Most views have a **Settings** drawer and an **(i)** button that explains the method behind them.
 
-### Scale
+### Home
+- On first launch dColor opens on a **Home** page with a slow, blurred animated background in the logo colors (a still frame if you prefer reduced motion) and four cards that link to every tool. Afterwards the page reopens on the last view you used; the dColor logo in the sidebar always brings you back Home.
+
+### Color: scale
 - **Scale**: the reference scale (00, 02, 03, 05, 07, 10 … 90, 93, 95, 97, 98, 100) or a regular one (00, 10 … 100) from one HEX, several colors side by side with the grey, lightness difference from the grey, white/black text contrast per step, readable text steps, light/dark preview, optional Display P3 gamut badges. "States from primary/secondary" generates success, warning and error in harmony with your brand colors.
 - **dBlank** (optional, switch on "dBlank features" in the sidebar): the four dBlank palettes with their `scheme-*` variables and contrast.
 
-### Palette
+### Color: palette
 - **Generator**: generative palettes (spacebar to shuffle, lock the colors you like) plus curated sources: Sanzo Wada, Werner's Nomenclature, Nippon Colors, ColorBrewer, Pantone Color of the Year, Itten's color wheel and Hues (complementary, analogous, triad at equal lightness and chroma). Each source has an (i) panel with its history, how to use it on the web and where the data comes from. "From image" is a source too: drop or paste a logo or photo and its colors become the palette (the image never leaves the browser). The generative source has "Use primary" / "Use secondary", a Chroma slider (Auto picks vivid, balanced or soft; any other value recolors the current palette live) and a row of harmonies you can lock so Generate only uses those. Variations, conversions and gradients live in the same view.
 - **Saved palettes**: a local library per client or project (save straight from the Generator with "Save to palettes"), with `.ase` export (Illustrator, Photoshop, InDesign), PNG and JSON backup.
 
