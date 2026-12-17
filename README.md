@@ -106,6 +106,10 @@ The palette sources in the Generator are embedded in the page so they work offli
 - **Johannes Itten's** 12‑hue color wheel, with approximate HEX values.
 - OKLCH color space by [Björn Ottosson](https://bottosson.github.io/posts/oklab/). Fluid type approach inspired by [Utopia](https://utopia.fyi). Accessibility criteria from [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 
+## Privacy
+
+The live site counts visits with [GoatCounter](https://www.goatcounter.com): no cookies, no personal data, only page views. Nothing is counted when you open the file locally or use the app offline. Your colors and saved palettes stay in your browser.
+
 ## Support
 
 dColor is free. If it saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/yakatama) ☕
